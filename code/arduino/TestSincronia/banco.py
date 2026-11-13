@@ -222,14 +222,14 @@ aspetta(30)
 t = ora(); manda("B", "avvia"); aspetta(5)
 eventi(t, filtro="->"); stato()
 
-titolo("D4 a una sessione con meno di 10 s residui non si entra")
+titolo("D4 a una sessione con meno di 2 s residui non si entra")
 for n in PORTE:
     manda(n, "fine")
     manda(n, "riposo 1000")
 aspetta(2)
 manda("A", "durata 20")
-t = ora(); manda("C", "isola 13000"); manda("A", "avvia")   # C torna con 7 s residui
-aspetta(16)
+t = ora(); manda("C", "isola 18500"); manda("A", "avvia")   # C torna con 1,5 s residui
+aspetta(21)
 eventi(t, filtro="->|fine sessione"); stato()
 aspetta(6)
 

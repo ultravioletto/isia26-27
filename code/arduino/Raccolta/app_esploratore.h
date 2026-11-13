@@ -71,113 +71,113 @@ void paginaGyro(M5Canvas& c);
 void paginaBussola(M5Canvas& c);
 #line 285 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
 void paginaLuce(M5Canvas& c);
-#line 315 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
+#line 318 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
 void paginaCamera();
-#line 345 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
+#line 348 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
 float dbfs(double somma);
-#line 350 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
+#line 353 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
 void formaOnda(M5Canvas& c, int canale, int cy, int amp, uint16_t col);
-#line 361 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
+#line 364 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
 void livelloMic(M5Canvas& c, int y, const char* nome, float db, float& tenuta, uint32_t& tTenuta, uint16_t col);
-#line 371 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
+#line 374 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
 void paginaMic(M5Canvas& c);
-#line 418 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
+#line 421 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
 void paginaTouch(M5Canvas& c);
-#line 454 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
+#line 457 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
 void paginaSpeaker(M5Canvas& c);
-#line 489 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
+#line 492 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
 void paginaPower(M5Canvas& c);
-#line 524 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
-float forzaSegnale(int rssi);
-#line 525 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
-uint16_t coloreSegnale(int rssi);
 #line 527 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
+float forzaSegnale(int rssi);
+#line 528 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
+uint16_t coloreSegnale(int rssi);
+#line 530 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
 String macBreve(const uint8_t* m);
-#line 541 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
+#line 544 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
 void aggiornaWifi();
-#line 566 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
+#line 569 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
 void paginaWifi(M5Canvas& c);
-#line 612 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
+#line 615 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
 void fineScanBle(BLEScanResults);
-#line 614 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
+#line 617 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
 void aggiornaBle();
-#line 643 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
+#line 646 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
 void paginaBle(M5Canvas& c);
-#line 678 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
+#line 681 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
 void riceviEspNow(const esp_now_recv_info_t* info, const uint8_t* dati, int len);
-#line 698 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
+#line 701 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
 void avviaEspNow();
-#line 712 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
+#line 715 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
 void paginaEspNow(M5Canvas& c);
-#line 760 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
+#line 763 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
 const char * nomeI2C(uint8_t a, bool interno);
-#line 784 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
+#line 787 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
 void scansioneI2C();
-#line 796 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
+#line 799 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
 void colonnaI2C(M5Canvas& c, int x, const char* titolo, bool* trovati, bool interno);
-#line 811 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
+#line 814 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
 void paginaI2C(M5Canvas& c);
-#line 829 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
+#line 832 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
 void leggiSD();
-#line 854 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
+#line 857 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
 void paginaSD(M5Canvas& c);
-#line 972 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
+#line 975 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
 const char * nomeLabCorrente();
-#line 974 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
+#line 977 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
 float par(const char* nome);
-#line 981 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
+#line 984 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
 const char * nomeFase();
-#line 989 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
+#line 992 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
 uint16_t coloreFase();
-#line 995 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
+#line 998 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
 void evento(const char* tipo, uint32_t durata);
-#line 1009 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
+#line 1012 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
 void scarto(const char* motivo, uint32_t durata);
-#line 1020 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
+#line 1023 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
 void dopoEvento(uint32_t t);
-#line 1026 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
+#line 1029 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
 float filtra(float x, float dtMs);
-#line 1035 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
+#line 1038 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
 float livelloMicLab();
-#line 1045 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
+#line 1048 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
 bool leggiMisura(float& v);
-#line 1065 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
+#line 1068 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
 void registra(float misura, float filtrata, uint8_t segno);
-#line 1079 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
+#line 1082 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
 float altoTraccia();
-#line 1086 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
+#line 1089 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
 void passoGenerico(float misura, uint32_t t, float dt);
-#line 1113 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
+#line 1116 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
 void passoCoperto(float v, uint32_t t);
-#line 1134 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
+#line 1137 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
 void passoCarezza(uint32_t t, float dt);
-#line 1164 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
+#line 1167 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
 void stampaGrafico();
-#line 1184 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
+#line 1187 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
 void paginaLab(M5Canvas& c);
-#line 1232 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
+#line 1235 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
 void azzeraLab();
-#line 1239 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
+#line 1242 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
 void avviaLab(int i);
-#line 1250 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
+#line 1253 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
 void esciLab();
-#line 1260 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
+#line 1263 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
 bool momentoDelicato();
-#line 1267 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
+#line 1270 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
 void giraLab();
-#line 1290 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
+#line 1293 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
 void elencoLab();
-#line 1295 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
+#line 1298 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
 void stampaParametri();
-#line 1305 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
+#line 1308 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
 void stampaAiuto();
-#line 1319 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
+#line 1322 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
 void comando(String s);
-#line 1354 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
+#line 1357 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
 void leggiSeriale();
-#line 1364 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
+#line 1367 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
 void setup();
-#line 1408 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
+#line 1411 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
 void loop();
 #line 39 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\EsploratoreCoreS3\\EsploratoreCoreS3.ino"
 constexpr uint16_t rgb(uint8_t r, uint8_t g, uint8_t b) {
@@ -448,9 +448,12 @@ void paginaLuce(M5Canvas& c) {
   static uint16_t alsPrec = als;
   const char* stato = "";
   uint16_t col = GRIGIO;
-  if (ps > 150)                       { stato = "mano vicina"; col = ACQUA; }
-  else if (als < 5)                   { stato = "buio";        col = VIOLA; }
-  else if (alsPrec > 20 && als < 5)   { stato = "coperto";     col = CORALLO; }
+  // "coperto" prima di "buio": la stessa luce bassa, ma arrivata di colpo
+  static uint32_t tCoperto = 0;
+  if (alsPrec > 20 && als < 5) tCoperto = millis();
+  if (ps > 150)                            { stato = "mano vicina"; col = ACQUA; }
+  else if (als < 5 && millis() - tCoperto < 1500) { stato = "coperto"; col = CORALLO; }
+  else if (als < 5)                        { stato = "buio";        col = VIOLA; }
   c.setFont(&fonts::DejaVu18);
   testo(c, 16, 160, stato, col);
   alsPrec = als;

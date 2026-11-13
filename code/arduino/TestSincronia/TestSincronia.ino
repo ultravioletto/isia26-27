@@ -8,10 +8,13 @@
 //                      niente ne apre una nuova. Durante il riposo non fa niente
 //                      in sessione: accende o spegne il clic
 //
-//  Una sessione dura 180 s (comando "durata" per cambiarla) e finisce solo
+//  Una sessione dura 10 s (comando "durata" per cambiarla) e finisce solo
 //  allora: ogni dispositivo calcola la fine sul proprio orologio, l'origine
-//  manda un FINE come conferma. Poi 30 s di riposo senza sessioni nuove.
-//  Non si entra in una sessione a cui mancano meno di 10 s.
+//  manda un FINE come conferma. Poi 10 s di riposo senza sessioni nuove.
+//  Non si entra in una sessione a cui mancano meno di 2 s.
+//  Sono valori corti, per le dimostrazioni in aula: la specifica prevede
+//  180 s di sessione, 30 s di riposo e 10 s di soglia (comandi "durata 180"
+//  e "riposo 30000"; la soglia è la costante RESIDUA_MIN).
 //
 //  Cosa si vede: un lampo a ogni quarto (giallo sul primo della battuta),
 //  un clic e quattro quadrati con la posizione nella battuta. Se gli
@@ -75,9 +78,9 @@ static constexpr uint32_t OGNI_SYNC      = 2000;   // ms tra due SYNC dell'origi
 static constexpr uint8_t  HOP_MAX        = 2;      // un SYNC si inoltra al massimo due volte
 static constexpr uint32_t RITARDO_MIN    = 50, RITARDO_MAX = 300;   // inoltro, ms
 static constexpr uint32_t SILENZIO_ELEZIONE = 6000;  // origine muta: si elegge un'altra
-static constexpr uint16_t DURATA         = 180;    // secondi: la sessione finisce solo qui
-static constexpr uint32_t RIPOSO         = 30000;  // ms dopo la fine: niente sessioni nuove
-static constexpr uint32_t RESIDUA_MIN    = 10000;  // ms: se ne mancano meno, l'invito non si accetta
+static constexpr uint16_t DURATA         = 10;     // secondi: la sessione finisce solo qui (specifica: 180)
+static constexpr uint32_t RIPOSO         = 10000;  // ms dopo la fine: niente sessioni nuove (specifica: 30000)
+static constexpr uint32_t RESIDUA_MIN    = 2000;   // ms: se ne mancano meno, l'invito non si accetta (specifica: 10000)
 static constexpr double   CORREZIONE_MAX = 10.0;   // ms di correzione per secondo
 static constexpr double   SALTO          = 150.0;  // oltre questo scarto si salta subito
                                                    // (a 10 ms/s, 150 ms richiederebbero 15 s)
