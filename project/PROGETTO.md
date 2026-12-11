@@ -1,6 +1,6 @@
 # Creature in rete
 
-Tamagotchi avanzato: progetto del sistema. Bozza 0.1, ottobre 2026. Ultravioletto.
+Tamagotchi avanzato: progetto del sistema. Bozza 0.2, dicembre 2026 (unisono: protocollo versione 2). Ultravioletto.
 
 Creature da curare, con un corpo che sente, un'espressione senza volto, una vita sociale via radio e uno stato di grazia collettivo in cui diventano uno strumento musicale.
 
@@ -131,12 +131,12 @@ Lo stato è la lettura sintetica dei bisogni e degli eventi recenti; è ciò che
 | PROPRIO    | lo stato del carattere: nome, significato, condizioni, effetti ed espressione li decide la specie, dentro una cornice fissata dalla piattaforma (vedi 4.4)   |
 | SPAVENTATO | reazione breve a una scossa forte o a un colpo sonoro: 15 s di espressione urgente, umore a meno 10; gli spaventi ripetuti intaccano la salute               |
 | MALATO     | la salute è scesa sotto 30: l'umore decade al doppio, l'espressione perde saturazione e velocità; si guarisce con una cura costante                          |
-| MORTO      | salute a zero: la creatura si spegne nell'espressione e nella rete (non si annuncia più); rinasce con una pressione lunga di 5 s, come nuova generazione     |
-| UNISONO    | stato di grazia: bisogni congelati, spavento sospeso, espressione sostituita dalla parte musicale; dura fino alla fine della durata concordata, poi si torna allo stato precedente (vedi 8) |
+| MORTO      | salute a zero: la creatura si spegne nell'espressione; continua ad annunciarsi, e un unisono la porta in grazia come le altre; rinasce con una pressione lunga di 5 s, come nuova generazione     |
+| UNISONO    | stato di grazia: bisogni congelati, spavento sospeso, espressione sostituita dalla parte musicale; dura fino alla durata della sessione, o fino a un'uscita personale; poi si torna allo stato precedente (vedi 8) |
 
 ### 4.3 Transizioni
 
-Quando più condizioni valgono nello stesso istante, vince la più urgente, in quest'ordine: MORTO, UNISONO, MALATO, SPAVENTATO, PROPRIO, DORME, AFFAMATO, GIOCOSO, ANNOIATO, SVEGLIO. In UNISONO nessuna soglia viene valutata: la creatura resta in grazia fino alla fine della durata concordata, qualunque cosa succeda ai suoi bisogni. Ogni soglia ha un'isteresi (si entra a un valore e si esce a un altro) per evitare che la creatura oscilli tra due stati.
+Quando più condizioni valgono nello stesso istante, vince la più urgente, in quest'ordine: UNISONO, MORTO, MALATO, SPAVENTATO, PROPRIO, DORME, AFFAMATO, GIOCOSO, ANNOIATO, SVEGLIO. In UNISONO nessuna soglia viene valutata: la creatura resta in grazia fino alla durata della sessione, qualunque cosa succeda ai suoi bisogni, a meno che non esca per conto suo (vedi 8.3). Ogni soglia ha un'isteresi (si entra a un valore e si esce a un altro) per evitare che la creatura oscilli tra due stati.
 
 | Da                               | A                | Condizione                                                     | Effetto e note                                                                                      |
 |----------------------------------|------------------|----------------------------------------------------------------|-----------------------------------------------------------------------------------------------------|
@@ -154,8 +154,8 @@ Quando più condizioni valgono nello stesso istante, vince la più urgente, in q
 | qualsiasi, tranne MORTO          | MALATO           | salute sotto 30                                                | esce a SVEGLIO con salute sopra 60                                                                  |
 | MALATO                           | MORTO            | salute a 0                                                     | i contatori restano in memoria                                                                      |
 | MORTO                            | SVEGLIO          | pressione lunga di 5 s                                         | rinascita: generazione più 1, bisogni a 70, salute 100                                              |
-| qualsiasi, tranne MORTO          | UNISONO          | innesco proprio o invito accettato (vedi 8.3)                  | entrano anche la creatura che dorme e quella malata; durante l'unisono lo spavento è sospeso        |
-| UNISONO                          | stato precedente | fine della durata concordata, l'unico modo di uscire           | i bisogni ripartono da dove erano, i timer dello stato precedente da dove si erano fermati          |
+| qualsiasi                        | UNISONO          | un SYNC sentito, o innesco proprio (vedi 8.3)                  | senza condizioni: entrano anche la creatura che dorme, quella malata e quella morta; lo spavento è sospeso |
+| UNISONO                          | stato precedente | durata della sessione, oppure uscita personale                 | i bisogni ripartono da dove erano, i timer dello stato precedente da dove si erano fermati; poi 10 s di riposo |
 
 ### 4.4 Lo stato proprio
 
@@ -277,7 +277,7 @@ I limiti sono di progetto, non di ostacolo: ogni pacchetto porta al massimo 250 
 
 ### 7.2 Annuncio e vicini
 
-Ogni 2 secondi, con un ritardo casuale fino a 0,5 s per non sovrapporsi, ogni creatura manda in broadcast un **annuncio**: id, specie, stato, bisogni, salute, flag (in unisono, in mano, caricando) e sessione corrente. Chi lo riceve aggiorna la propria **tabella dei vicini**, con l'RSSI lisciato e l'orario dell'ultimo annuncio. Un vicino che tace per 10 secondi viene rimosso. La tabella tiene fino a 16 vicini e la specie la interroga con domande semplici: quanti vicini ci sono, quanti vicino, quanti della mia specie, chi è in unisono, chi è annoiato, chi è nel suo stato proprio e di quale specie.
+Ogni secondo, con 100 ms casuali in più o in meno per non sovrapporsi, ogni creatura manda in broadcast un **annuncio**: id, specie, stato, bisogni, salute, flag (in unisono, in mano, caricando) e sessione corrente. Chi lo riceve aggiorna la propria **tabella dei vicini**, con l'RSSI lisciato e l'orario dell'ultimo annuncio. Un vicino che tace per 10 secondi viene rimosso. La tabella tiene fino a 16 vicini e la specie la interroga con domande semplici: quanti vicini ci sono, quanti vicino, quanti della mia specie, chi è in unisono, chi è annoiato, chi è nel suo stato proprio e di quale specie.
 
 ***Figura 7.** La creatura 7 e ciò che sa della stanza. La vicinanza è una stima: l'RSSI oscilla, per questo viene lisciata e divisa in tre fasce larghe. (schema nel PDF)*
 
@@ -306,7 +306,7 @@ Tutti i pacchetti condividono un'intestazione di 8 byte e stanno in meno di 24 b
 
 ### 7.5 Carico e affidabilità
 
-Dieci creature producono 5 annunci al secondo; in unisono si aggiungono al massimo poche decine di note al secondo. ESP-NOW ne gestisce centinaia. Non c'è conferma di ricezione in broadcast e non serve: l'annuncio si ripete, la sincronizzazione si ripete, una nota persa è una nota persa, come in qualsiasi coro. Nessuna parte del sistema dipende dall'arrivo di un singolo pacchetto.
+Dieci creature producono 10 annunci al secondo; in unisono si aggiungono al massimo poche decine di note al secondo. ESP-NOW ne gestisce centinaia. Non c'è conferma di ricezione in broadcast e non serve: l'annuncio si ripete, la sincronizzazione si ripete, una nota persa è una nota persa, come in qualsiasi coro. Nessuna parte del sistema dipende dall'arrivo di un singolo pacchetto.
 
 ## 8. Unisono
 
@@ -314,13 +314,13 @@ Dieci creature producono 5 annunci al secondo; in unisono si aggiungono al massi
 
 L'unisono è uno stato in cui le creature smettono di essere individui e fanno una cosa sola: suonano insieme. Entrando, i **bisogni si congelano**: il decadimento si ferma, i contatori si fermano, lo stato precedente viene messo da parte e ritrovato all'uscita. Una creatura affamata non stona: per il tempo dell'unisono è libera.
 
-Si entra da qualsiasi stato tranne MORTO: anche la creatura che dorme e quella malata, perché con i bisogni congelati la grazia non le fa peggiorare. Durante l'unisono lo **spavento è sospeso**: una scossa forte o un colpo sonoro non spaventano. Si esce in un solo modo: alla **fine della durata concordata**. Non esistono chiusura anticipata, uscita individuale né scioglimento.
+Si entra **senza condizioni e da qualsiasi stato**: chi è libero e sente un SYNC entra subito. Nessuna soglia, nessuna attesa, nessuna conferma. Entrano anche la creatura che dorme, quella malata e quella morta, perché con i bisogni congelati la grazia non cambia niente della loro vita: all'uscita ognuna ritrova lo stato che aveva. Durante l'unisono lo **spavento è sospeso**: una scossa forte o un colpo sonoro non spaventano. La sessione ha una **durata massima** (60 s di partenza) e alla durata escono tutte insieme. Prima di allora l'**uscita è personale**: ogni creatura può uscire quando vuole, nel modo che sceglie la specie, ma esce da sola e non può far uscire le altre.
 
 Ciò che resta è il **carattere**: il timbro della specie, il ruolo, il pattern ritmico, quanto ascolta i vicini, quanto si lascia guidare dalla mano, la palette. Le differenze nell'unisono sono tutte caratteriali, nessuna è di stato. Questo rende l'unisono un luogo in cui le specie si confrontano alla pari.
 
-> **Punto rimandato.** Se e come la cura influisca sull'unisono è una scelta aperta. L'opzione più semplice, se si vorrà, è agire solo sulla soglia d'ingresso: una creatura trascurata ci mette più tempo a entrare in grazia, ma una volta dentro è uguale alle altre.
+> **Decisione.** La cura non influisce sull'unisono: non esistono soglie d'ingresso. Una creatura trascurata entra in grazia come le altre, e dentro è uguale alle altre.
 
-La macchina a stati completa dell'unisono (stati, transizioni, eccezioni, recupero e invarianti) è nel documento *Lo stato di grazia*; questo capitolo ne riassume le regole.
+Le regole di questo capitolo sono quelle del **protocollo versione 2**, fissate dopo la prima prova con le specie dei gruppi (dicembre 2026). Sono scritte una volta sola nel file `unisono_comune.h`, che ogni specie include senza modificarlo, e per esteso nello sketch `code/arduino/TestSincronia`. Un dispositivo con un'altra versione del protocollo viene ignorato. La pagina `docs/unisono-stati.html` descrive una macchina a stati precedente e non è aggiornata.
 
 ### 8.2 L'orologio condiviso
 
@@ -334,12 +334,14 @@ La scala di partenza è la pentatonica maggiore su do4, su due ottave; il SYNC p
 
 Una sessione ha un'**origine**, che tiene l'orologio, e dei **partecipanti**. Il protocollo è volutamente piccolo.
 
-- **Innesco.** La specie decide come la propria creatura propone un unisono: con un gesto umano (la specie neutra usa tre scosse in due secondi), per una condizione interna (umore alto e almeno tre vicini), o mai, limitandosi ad accettare. Chi propone diventa origine, sceglie un numero di sessione casuale e manda il primo SYNC, che vale da invito. Se negli ultimi 3 secondi la creatura ha sentito un SYNC, non apre una sessione parallela: entra subito in quella.
-- **Ingresso.** Chi riceve un SYNC e decide di entrare alza il flag di unisono nel proprio annuncio, con il numero di sessione, e inizia a inoltrare i SYNC che riceve con hop aumentato di uno, dopo un ritardo casuale tra 50 e 300 ms, al massimo una volta ogni 2 secondi e fino a hop 2. Così l'invito raggiunge anche chi è fuori portata dall'origine. La **prontezza** (da 0 a 10 s di attesa prima di entrare) e il **quorum** (quanti partecipanti servono prima di aggiungersi) sono tratti di carattere. Se alla fine della sessione mancano meno di 10 secondi, l'invito non viene accettato.
-- **Continuità.** Chi non riceve SYNC da 3 secondi diventa *orfano*: continua a suonare sul proprio orologio e aspetta. Se l'origine tace per 6 secondi, tra i partecipanti prende l'orologio quello con l'id più basso, con la stessa sessione e lo stesso t0 stimato: la musica non si ferma se chi l'ha iniziata viene spento o portato via. Una creatura isolata a lungo diventa origine di sé stessa, continua da sola e, tornata in portata, si riallinea.
+- **Innesco.** La specie decide come la propria creatura propone un unisono: con un gesto umano (la specie neutra usa tre scosse in due secondi), per una condizione interna (umore alto e almeno tre vicini), o mai, limitandosi ad accettare. Le condizioni e le pause di una specie valgono solo per proporre, mai per accettare. Chi propone diventa origine, sceglie un numero di sessione casuale e manda il primo SYNC, che vale da invito: non c'è nessuno scambio prima. Se negli ultimi 3 secondi la creatura ha sentito un SYNC, non apre una sessione parallela: entra in quella.
+- **Ingresso.** Chi è libero e riceve un SYNC entra subito, da qualsiasi stato: alza il flag di unisono nel proprio annuncio, con il numero di sessione, e inizia a inoltrare i SYNC che riceve con hop aumentato di uno, dopo un ritardo casuale tra 50 e 300 ms, al massimo una volta ogni 1,5 secondi e fino a hop 2. L'origine manda SYNC per tutta la sessione, quindi **la chiamata non si ferma**: chi arriva nella stanza a sessione iniziata entra al passo corrente e finisce con le altre. Le sole eccezioni sono del protocollo, uguali per tutte: non si entra durante il riposo, in una sessione senza durata, o se alla fine mancano meno di 2 secondi.
+- **Continuità.** Chi non riceve SYNC da 3 secondi diventa *orfano*: continua a suonare sul proprio orologio e aspetta. Se l'origine tace per 6 secondi, perché è uscita, è stata spenta o portata via, tra i partecipanti prende l'orologio quello con l'id più basso, con la stessa sessione, lo stesso t0 stimato e la stessa fine: la musica non si ferma. Una creatura isolata a lungo diventa origine di sé stessa, continua da sola e, tornata in portata, si riallinea.
 - **Conflitti.** Se due sessioni si incontrano, o due creature tengono l'orologio della stessa sessione, vince l'origine con l'id più basso e l'altra cede. Ogni dispositivo applica la regola da solo e tutti arrivano alla stessa conclusione.
-- **Recupero.** Una creatura che si riavvia a sessione in corso ascolta per 6 secondi: se la sessione esiste ancora, rientra subito, senza prontezza né quorum; altrimenti ritrova lo stato di vita salvato.
-- **Fine.** La sessione finisce solo alla durata concordata (180 s di partenza; la durata non può essere 0). Ogni dispositivo calcola l'istante di fine dal SYNC, sul proprio orologio, ed esce allo stesso passo degli altri anche senza sentire altro; l'origine manda un FINE solo come conferma. Chi perde l'orologio continua fino alla fine; chi si spegne non esce ma si interrompe, e alla riaccensione vale il recupero. L'uscita è una dissolvenza: la voce sfuma fino alla fine della battuta, al massimo 2 secondi; se le creature escono tutte insieme o una alla volta lo decide la specie, attraverso la durata di questa dissolvenza. Seguono 30 secondi di riposo, in cui non si propone né si accetta una sessione nuova.
+- **Recupero.** Una creatura che si riavvia a sessione in corso è libera: al primo SYNC che sente rientra, come chiunque altro.
+- **Uscita personale.** Ogni creatura può uscire prima della fine: con un gesto, per una condizione interna, perché è rimasta sola; lo decide la specie. Esce solo lei: non manda FINE, abbassa il flag nell'annuncio, smette di inoltrare e torna allo stato che aveva. La sessione delle altre continua; se era l'origine, vale la continuità. Chi è uscita **non rientra da sola** in quella sessione, anche se continua a sentirne i SYNC: rientra solo con un gesto esplicito della persona, e allora riprende al passo corrente.
+- **Fine.** La durata è il limite massimo (60 s di partenza; la durata non può essere 0). Ogni dispositivo calcola l'istante di fine dal SYNC, sul proprio orologio, ed esce allo stesso passo degli altri anche senza sentire altro. L'origine manda un FINE solo alla durata e solo come conferma; un FINE arrivato prima viene ignorato, così nessuno può chiudere la sessione agli altri. Chi perde l'orologio continua fino alla fine; chi si spegne si interrompe, e alla riaccensione vale il recupero. L'uscita è una dissolvenza: la voce sfuma fino alla fine della battuta, al massimo 2 secondi.
+- **Riposo.** Dopo ogni uscita, personale o alla durata, seguono 10 secondi di riposo, in cui la creatura non entra e non propone. Serve a evitare che una sessione appena finita si riapra da sola.
 
 ***Figura 10.** Una sessione tra tre creature, una delle quali fuori portata dall'origine. Le note, come i SYNC, vengono inoltrate una volta, con hop, così la stanza intera le sente. (schema nel PDF)*
 
@@ -379,7 +381,7 @@ Una specie è un carattere installato su due o più dispositivi. Non aggiunge bi
 | Stato proprio | nome e significato; condizioni d'ingresso e d'uscita; coefficienti di decadimento durante lo stato; espressione; durata massima e intervallo minimo, dentro i limiti della piattaforma (vedi 4.4) | creatura, config |
 | Reazioni    | significato dei nove gesti; risposta ai messaggi comuni; messaggi propri (codici da 100 a 199) e quando inviarli; comportamento per contesto (tavolo, mano, tasca)                                                                                                                                              | creatura         |
 | Espressione | la forma di base e come la grammatica la deforma; il timbro (famiglia d'onda, inviluppo, vibrato); come rende le tre intensità                                                                                                                                                                                  | creatura, config |
-| Unisono     | ruolo, pattern di 16 passi, ottava preferita, docilità, ascolto, prontezza, quorum, innesco, se entra quando dorme, come esce                                                                                                                                                                                   | config           |
+| Unisono     | ruolo, pattern di 16 passi, ottava preferita, docilità, ascolto, innesco (quando propone), uscita personale (quando e come esce prima della fine), gesto di rientro                                                                                                                                                                                   | config           |
 | Memoria     | quali contatori di vita usa e per cosa                                                                                                                                                                                                                                                                          | creatura         |
 
 ### 9.2 Individualità
@@ -391,7 +393,9 @@ Il seme individuale, derivato dal MAC, fa variare del ±10% ogni coefficiente di
 - Ignorare i messaggi che non si conoscono, senza errori e senza rispondere.
 - Non rispondere mai in automatico a un messaggio con un altro messaggio, tranne RISPOSTA a CHIAMATA.
 - Rispettare le intensità: la piattaforma le impone, ma una specie che le progetta bene è più leggibile.
-- Restare nell'unisono fino alla fine della durata concordata: nessuna specie può farne uscire una creatura prima.
+- Accettare sempre un unisono: nessuna specie mette condizioni all'ingresso. Le condizioni valgono solo per proporre.
+- Uscire solo per sé: l'uscita è personale, nessuna specie manda FINE né fa uscire un'altra creatura.
+- Non modificare `unisono_comune.h`: è uguale per tutte le specie.
 - Accettare un SYNC con scala o tonica diverse dalle proprie preferenze: la sessione comanda.
 - Tollerare la flotta mista: usare luce e vibrazione solo come bonus, mai come unico canale di un significato.
 
@@ -401,11 +405,11 @@ Cinque caratteri possibili, per mostrare come i tratti si traducono in parametri
 
 | Carattere     | Idea                                                                                    | Tratti                                                                                                                                  |
 |---------------|-----------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------|
-| la timida     | sta bene con pochi vicini; si spaventa se la stanza si affolla, si spegne se resta sola | vicini preferiti 1..2; contagio basso; prontezza 8 s; quorum 3; docilità alta; ruolo eco, voce piano                                    |
+| la timida     | sta bene con pochi vicini; si spaventa se la stanza si affolla, si spegne se resta sola | vicini preferiti 1..2; contagio basso; docilità alta; ruolo eco, voce piano; esce dall'unisono se la stanza si affolla                                    |
 | la contagiosa | il suo umore si trasmette a chi le sta vicino, nel bene e nel male                      | manda UMORE ogni 30 s; contagio ricevuto basso; ruolo ritmo; ascolto basso; innesco per condizione interna                              |
 | la nomade     | vuole essere portata in giro; cambia carattere tra tasca, mano e tavolo                 | socialità decade in fretta sul tavolo e sale in tasca; timbro diverso per contesto; ruolo melodia; docilità media                       |
 | la coppia     | due creature legate: una soffre se l'altra è lontana o trascurata                       | CHIAMATA alla gemella ogni minuto; CAREZZA inoltrata; socialità legata alla vicinanza della gemella; stesso pattern sfalsato di 8 passi |
-| l'anziana     | ricorda chi l'ha curata, invecchia, cambia abitudini con l'ora del giorno               | usa i contatori di vita; decadimento lento; dorme di sera; ruolo bordone; docilità bassa; prontezza 0 s                                 |
+| l'anziana     | ricorda chi l'ha curata, invecchia, cambia abitudini con l'ora del giorno               | usa i contatori di vita; decadimento lento; dorme di sera; ruolo bordone; docilità bassa; non esce mai prima della fine                                 |
 
 Alcuni tratti non si ottengono con le transizioni comuni, perché nessuna dipende dall'ora del giorno o dai vicini: sono il materiale dello stato proprio. L'anziana che "dorme di sera" può avere uno stato proprio *assopita*, che scatta la sera con l'energia sotto 60; la timida che "si spegne se resta sola" può avere uno stato proprio *sola*, che scatta quando non sente vicini per 5 minuti.
 
@@ -457,7 +461,9 @@ A 115200 baud, una volta al secondo, la creatura stampa una riga con: tempo, sta
 | stato NOME                  | forza uno stato per provarne l'espressione                                                    |
 | bisogno nome valore         | imposta un bisogno (per esempio nutrimento 10 per vedere la fame)                             |
 | msg codice valore dest      | invia un messaggio                                                                            |
-| unisono avvia               | apre una sessione da questa creatura, o entra in quella che sente; finisce alla durata        |
+| unisono avvia               | apre una sessione da questa creatura, o entra in quella che sente                             |
+| unisono esci                | uscita personale: esce solo questa creatura, la sessione delle altre continua                 |
+| unisono rientra             | rientra nella sessione lasciata, se si sente ancora                                           |
 | vicini                      | stampa la tabella dei vicini                                                                  |
 | ora AAAA-MM-GG HH:MM        | imposta l'RTC                                                                                 |
 | info                        | id, nome, specie, MAC, versione del firmware e del protocollo, generazione, contatori di vita |
@@ -488,7 +494,7 @@ Un undicesimo dispositivo (qualsiasi ESP32, anche senza schermo) caricato con un
 ### 12.1 Decisioni aperte
 
 1.  **Modello della flotta**: Core2 (vibrazione, prezzo) o CoreS3 (luce, prossimità, due microfoni, batteria). Il sistema non dipende dalla scelta.
-2.  **Cura e unisono**: se la cura influisca sull'ingresso in grazia, e come. Rimandato.
+2.  **Cura e unisono**: deciso. La cura non influisce: l'ingresso in grazia è senza condizioni (vedi 8.1).
 3.  **Rinascita**: se la generazione debba cambiare qualcosa nel carattere, oltre a contare.
 4.  **Innesco dell'unisono**: quanto lasciare alle specie e quanto fissare come gesto comune, perché il pubblico sappia come far partire la grazia.
 5.  **Scala e tonica**: se tenerle fisse o permettere sessioni in tonalità diverse; il protocollo lo consente.
@@ -539,15 +545,16 @@ Valori iniziali della specie neutra. Ogni specie li ridefinisce in config; ciasc
 |                       | sonno: luminosità e respiro                           | 10% e 0,2 Hz                                            |
 |                       | suono fuori dall'unisono                              | al massimo il 10% del tempo                             |
 |                       | fotogrammi al secondo                                 | 30                                                      |
-| Rete                  | canale; annuncio; scadenza dei vicini; vicini massimi | 1; 2 s più fino a 0,5 s casuali; 10 s; 16               |
+| Rete                  | canale; annuncio; scadenza dei vicini; vicini massimi | 1; ogni 1 s, ±100 ms casuali; 10 s; 16                  |
 |                       | vicinanza: vicino, medio, lontano                     | oltre -55 dBm; fino a -75; sotto -75                    |
 |                       | lisciatura dell'RSSI                                  | 0,3                                                     |
 |                       | messaggi al secondo per creatura                      | 5                                                       |
 | Unisono               | bpm; griglia; scala; tonica; estensione               | 90; quarti; pentatonica maggiore; do4; 2 ottave         |
-|                       | SYNC; hop massimo; ritardo di inoltro                 | ogni 2 s; 2; 50..300 ms                                 |
-|                       | orfano; elezione dopo silenzio; durata                | 3 s; 6 s; 180 s (mai 0)                                 |
-|                       | prontezza; quorum; riposo tra sessioni                | 0..10 s; 0..4; 30 s                                     |
-|                       | durata residua minima per entrare; recupero           | 10 s; 6 s dopo il riavvio                               |
+|                       | SYNC; hop massimo; ritardo di inoltro                 | ogni 2 s; 2; 50..300 ms, al massimo uno ogni 1,5 s      |
+|                       | orfano; elezione dopo silenzio; durata                | 3 s; 6 s; 60 s (mai 0)                                  |
+|                       | riposo dopo ogni uscita                               | 10 s                                                    |
+|                       | durata residua minima per entrare; sessione sentita   | 2 s; un SYNC negli ultimi 3 s                           |
+|                       | versione del protocollo                               | 2                                                       |
 |                       | dissolvenza d'uscita                                  | fine della battuta, al massimo 2 s                      |
 |                       | dissolvenza tra mano e voce autonoma                  | 2 s                                                     |
 |                       | correzione massima dell'orologio; soglia di salto     | 10 ms al secondo; 150 ms                                |
@@ -563,7 +570,7 @@ Un pacchetto inoltrato conserva id e seq del mittente originale nell'intestazion
 | Pacchetto         | Campo                                         | Byte | Significato                                                                                      |
 |-------------------|-----------------------------------------------|------|--------------------------------------------------------------------------------------------------|
 | Intestazione      | magic                                         | 2    | costante che identifica il sistema; pacchetti diversi vengono ignorati                           |
-|                   | versione                                      | 1    | versione del protocollo; se diversa, il pacchetto viene ignorato                                 |
+|                   | versione                                      | 1    | versione del protocollo, oggi 2; se diversa, il pacchetto viene ignorato                         |
 |                   | tipo                                          | 1    | 1 ANNUNCIO, 2 MESSAGGIO, 3 UNISONO_SYNC, 4 UNISONO_NOTA, 5 UNISONO_FINE                          |
 |                   | specie                                        | 1    | codice della specie del mittente                                                                 |
 |                   | id                                            | 1    | id del mittente, 1..250                                                                          |
@@ -572,7 +579,7 @@ Un pacchetto inoltrato conserva id e seq del mittente originale nell'intestazion
 |                   | nutrimento, energia, umore, socialità, salute | 5    | 0..100                                                                                           |
 |                   | flag                                          | 1    | bit 0 in unisono, bit 1 in mano, bit 2 caricando, bit 3 dorme                                    |
 |                   | generazione                                   | 1    | quante rinascite                                                                                 |
-|                   | sessione                                      | 2    | sessione di unisono corrente, 0 se nessuna                                                       |
+|                   | sessione                                      | 2    | sessione di unisono corrente, 0 se nessuna; vale solo con il bit 0 del flag                      |
 | MESSAGGIO (8)     | codice                                        | 1    | 1..99 comuni, 100..199 della specie                                                              |
 |                   | destinatario                                  | 1    | id, oppure 255 per tutti                                                                         |
 |                   | valore                                        | 2    | intero con segno                                                                                 |
@@ -582,7 +589,7 @@ Un pacchetto inoltrato conserva id e seq del mittente originale nell'intestazion
 |                   | hop                                           | 1    | 0 dall'origine, 1 o 2 se inoltrato                                                               |
 |                   | bpm, griglia, scala, tonica                   | 4    | tempo, suddivisioni per battito, codice della scala, nota MIDI della tonica                      |
 |                   | trascorso                                     | 4    | millisecondi dall'inizio della sessione, nell'orologio dell'origine                              |
-|                   | durata                                        | 2    | secondi totali della sessione, mai 0: la sessione finisce solo alla durata                       |
+|                   | durata                                        | 2    | secondi totali della sessione, mai 0: è il limite massimo della sessione                         |
 | UNISONO_NOTA (8)  | sessione, passo                               | 4    | sessione; indice del passo sulla griglia dall'inizio della sessione                              |
 |                   | grado, ottava, intensità, durata              | 4    | 0..4 nella scala; 0..1; 0..100; in passi                                                         |
-| UNISONO_FINE (4)  | sessione, motivo, riservato                   | 4    | sessione; motivo: 1 durata raggiunta (l'unico usato, il FINE è una conferma); un byte riservato  |
+| UNISONO_FINE (4)  | sessione, motivo, riservato                   | 4    | sessione; motivo: 1 durata raggiunta (l'unico; solo dall'origine, come conferma); un byte riservato |

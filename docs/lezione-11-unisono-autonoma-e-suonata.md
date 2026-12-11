@@ -1,6 +1,6 @@
 # Lezione 11 · Unisono: autonoma e suonata
 
-Interaction Design 2026–27 · Creature in rete · piano di lezione · bozza 23 ottobre 2026 · Bruno
+Interaction Design 2026–27 · Creature in rete · piano di lezione · bozza 23 ottobre 2026, aggiornata l'11 dicembre 2026 al protocollo versione 2 · Bruno
 
 La voce autonoma, il rapporto con la mano, il visivo del battito e la prova generale. **2 ore frontali + 5 ore di gruppo**, pranzo compreso, con la flotta intera e con persone esterne al corso: è l'ultima lezione di lavoro prima della presentazione.
 
@@ -9,8 +9,8 @@ La voce autonoma, il rapporto con la mano, il visivo del battito e la prova gene
 Alla fine della giornata ogni studente sa:
 
 - descrivere come suona la **voce autonoma** di ciascuno dei quattro ruoli, e come pattern, ruolo e seme individuale si combinano;
-- usare i quattro tratti che regolano il rapporto con le persone e con le altre creature: **docilità**, **ascolto**, **prontezza**, **quorum**;
-- prevedere cosa fa la flotta intera a partire dai tratti di ogni specie: chi entra per primo, chi aspetta, chi non entra mai;
+- usare i tratti che regolano il rapporto con le persone e con le altre creature: **docilità** e **ascolto** per la voce, **innesco** e **uscita personale** per la sessione;
+- prevedere cosa fa la flotta intera a partire dai tratti di ogni specie: chi fa partire la grazia, chi esce prima, chi resta fino alla fine;
 - progettare cosa mostra lo schermo durante la grazia dentro le regole del design system;
 - preparare una flotta per un pubblico che non conosce le creature: come si fa partire la grazia, come si scopre che la creatura si può suonare.
 
@@ -34,7 +34,7 @@ Ogni gruppo esce con la **specie completa** e l'**involucro montato**. La classe
 | --- | --- | --- |
 | 0:00 | Apertura: lo strumento che non tace | 10' |
 | 0:10 | La voce autonoma e i quattro ruoli | 30' |
-| 0:40 | Docilità, ascolto, prontezza, quorum | 30' |
+| 0:40 | Docilità, ascolto, innesco, uscita | 30' |
 | 1:10 | Il visivo del battito | 20' |
 | 1:30 | Come si presenta una flotta a un pubblico | 20' |
 | 1:50 | Consegne del pomeriggio | 10' |
@@ -60,22 +60,23 @@ Ogni gruppo esce con la **specie completa** e l'**involucro montato**. La classe
 - **L'altoparlante** (§10.1): il bordone usa la quinta più della tonica grave, perché sotto il do4 il suono sparisce. Le famiglie d'onda contano più qui che altrove: il seno si perde nel coro, la quadra lo buca, il soffio non ha altezza netta e funziona bene come ritmo.
 - **La flotta come orchestra.** Alla lavagna, i ruoli scelti alla lezione 10 da tutti i gruppi. Si guarda la composizione: c'è un pavimento? c'è un battito? quante melodie? Se serve, un gruppo cambia ruolo oggi, prima della prova generale.
 
-### 0:40 · Docilità, ascolto, prontezza, quorum (30')
+### 0:40 · Docilità, ascolto, innesco, uscita (30')
 
-I quattro tratti dell'Appendice A, tutti in config, tutti con `set` al volo.
+Due tratti per la voce e due scelte per la sessione. L'**ingresso** non è tra questi: è uguale per tutte le specie, senza condizioni, al primo SYNC (§8.1). Una specie non può scegliere di aspettare né di non entrare.
 
 | Tratto | Valori | Cosa regola | Esempio del §9.4 |
 | --- | --- | --- | --- |
 | docilità | 0–1 | quanto la voce autonoma si ritira quando la creatura è in mano: la probabilità scende di un fattore (1 − docilità) | la timida, alta: si zittisce e ti lascia suonare |
 | ascolto | 0–1 | con che probabilità imita la nota più recente di un vicino invece della propria scelta | la contagiosa, basso: va per la sua strada |
-| prontezza | 0–10 s | quanto aspetta dopo l'invito prima di entrare | l'anziana 0 s, la timida 8 s |
-| quorum | 0–4 | quanti partecipanti devono esserci già | la timida 3 |
+| innesco | gesto, condizione interna, mai | quando la creatura propone una sessione; le condizioni e le pause valgono solo qui | la contagiosa: per condizione interna |
+| uscita personale | mai, gesto, condizione interna | quando la creatura lascia la sessione prima della durata; esce solo lei | la timida esce se la stanza si affolla; l'anziana non esce mai |
 
 - **Docilità.** Una creatura con docilità 1 in mano è un pianoforte; con docilità 0 è un carillon a cui ci si aggiunge. Quando viene posata, la voce autonoma torna in 2 s di dissolvenza: nessun salto. Il flag "in mano" dice agli altri che una persona sta suonando, e l'eco preferisce le note di una mano.
 - **Ascolto.** Con ascolto alto la stanza converge: le creature si imitano e la musica si fa più semplice. Con ascolto basso resta polifonica. Tutto a 1 è un'eco infinita della prima nota.
-- **Prontezza e quorum insieme** decidono la forma dell'**ingresso**: tutti subito, oppure a ondate, come gli strumenti che entrano uno dopo l'altro.
+- **Innesco e uscita insieme** decidono la forma della **sessione**. L'ingresso è uguale per tutte: entro 2 s dal primo SYNC la stanza è dentro. La differenza la fanno chi fa partire la grazia e chi se ne va prima: una sessione può finire a ranghi pieni, oppure svuotarsi a poco a poco, come gli strumenti che tacciono uno dopo l'altro.
+- **Uscire non è chiudere.** Chi esce lo fa da sola, senza avvisare: le altre continuano fino ai 60 s. Chi è uscita non rientra da sola; rientra se una persona fa il gesto di rientro. Dopo ogni uscita ci sono 10 s di riposo.
 
-**Esercizio lampo (10').** Alla lavagna, i valori di prontezza e quorum dichiarati dai gruppi, più l'origine. Si simula a mano l'ingresso secondo per secondo: chi entra a 0 s, chi a 3, chi aspetta che altri siano entrati. Poi si cambia un valore: se tutte le specie hanno quorum 2 e solo l'origine è dentro, non entra nessuno. Nessuno è sbagliato da solo: è la combinazione che blocca la stanza. Il quorum si conta sugli annunci con il flag della sessione, e l'origine conta.
+**Esercizio lampo (10').** Alla lavagna, le regole di uscita dichiarate dai gruppi. Si simula a mano una sessione di 60 s, dieci secondi alla volta: chi esce a 20 s, chi quando resta con meno di due vicine, chi mai. Poi si cambia una regola: se tutte le specie escono quando restano in meno di tre, la prima uscita svuota la stanza a catena. Nessuna regola è sbagliata da sola: è la combinazione che spegne la sessione. Si controlla anche l'origine: se esce lei, dopo 6 s l'orologio passa all'id più basso e la fine resta la stessa.
 
 ### 1:10 · Il visivo del battito (20')
 
@@ -91,8 +92,8 @@ I quattro tratti dell'Appendice A, tutti in config, tutti con `set` al volo.
 ### 1:30 · Come si presenta una flotta a un pubblico (20')
 
 - **Il pubblico non conosce niente.** Né i nove gesti, né le specie, né l'esistenza dell'unisono. Cosa scopre da solo, cosa gli va detto, chi glielo dice.
-- **Come parte la grazia.** Se l'innesco è lasciato tutto alle specie (decisione aperta 4), il pubblico non sa come far partire un unisono. Le strade: un gesto comune a tutte le specie; un innesco per condizione interna che parte da solo quando la stanza è piena; un mediatore che lo fa partire al momento giusto con `unisono avvia`.
-- **Il ritmo della stanza.** Una sessione dura 180 s e dopo ci sono 30 s di riposo. In un'ora ci stanno al massimo 16 o 17 sessioni: quante ne vogliamo? Una ogni 10 minuti lascia spazio alla vita delle creature, che è l'altra metà della presentazione.
+- **Come parte la grazia.** Se l'innesco è lasciato tutto alle specie (decisione aperta 4), il pubblico non sa come far partire un unisono. Le strade: un gesto comune a tutte le specie; un innesco per condizione interna che parte da solo quando la stanza è piena; un mediatore che lo fa partire al momento giusto, toccando un dispositivo con il TestSincronia.
+- **Il ritmo della stanza.** Una sessione dura 60 s e dopo ci sono 10 s di riposo. In un'ora ce ne starebbero una cinquantina: quante ne vogliamo? Una ogni 5 o 10 minuti lascia spazio alla vita delle creature, che è l'altra metà della presentazione. Chi entra nella stanza a sessione iniziata trova le creature già in grazia: la chiamata non si ferma.
 - **Il fattore tempo.** Con il fattore 1 un pubblico che resta 20 minuti non vede mai una creatura affamata. Con 5 o 10 la cura si vede, ma la creatura trascurata si ammala davanti a tutti. Si discute quale fattore usare alla lezione 12.
 - **La stanza fisica**: dove stanno le specie, a che distanza, all'altezza di un tavolo o di una mano. Le creature si devono poter prendere; la vicinanza radio conta per i vicini (§7.2), quindi la disposizione cambia la vita sociale.
 - **Cosa osservare nel pomeriggio**: la scheda di osservazione, colonna per colonna.
@@ -100,7 +101,7 @@ I quattro tratti dell'Appendice A, tutti in config, tutti con `set` al volo.
 ### 1:50 · Consegne del pomeriggio (10')
 
 - I blocchi del pomeriggio, l'orario delle persone esterne, i ruoli di ogni gruppo durante il blocco C (chi media, chi osserva, chi registra).
-- La regola sul visivo decisa al blocco 1:10 e il modo di suonare la creatura in mano, come deciso dopo la lezione 10 (vedi Punti da decidere).
+- La regola sul visivo decisa al blocco 1:10 e il modo di suonare la creatura in mano, come deciso dopo la lezione 10 (vedi Punti da decidere). Il gesto di uscita e quello di rientro di ogni specie, scritti alla lavagna.
 
 ---
 
@@ -117,31 +118,31 @@ I quattro tratti dell'Appendice A, tutti in config, tutti con `set` al volo.
 
 ### A · Messa a punto: tratti e visivo (45')
 
-1. **I quattro tratti** (15'). Docilità, ascolto, prontezza e quorum, con una riga di motivazione ciascuno, coerente con il carattere della specie. Il quorum si controlla con la simulazione alla lavagna: la combinazione della classe non deve bloccare l'ingresso.
-2. **Il visivo** (25'). La forma della specie in grazia, dentro la regola comune decisa la mattina. Si programma in `creatura.h` e si prova con `unisono avvia` su un dispositivo solo.
-3. **Il binario** (5'). Ogni gruppo carica la versione per la prova generale su entrambi i dispositivi e controlla con `info` versione del firmware e del protocollo.
+1. **Tratti e scelte** (15'). Docilità, ascolto, innesco e uscita personale, con una riga di motivazione ciascuno, coerente con il carattere della specie. Le uscite si controllano con la simulazione alla lavagna: la combinazione della classe non deve svuotare la sessione nei primi secondi.
+2. **Il visivo** (25'). La forma della specie in grazia, dentro la regola comune decisa la mattina. Si programma nel proprio progetto e si prova aprendo una sessione su un dispositivo solo.
+3. **Il binario** (5'). Ogni gruppo carica la versione per la prova generale su entrambi i dispositivi e controlla sulla riga di debug comune l'id, e che non compaia "altri fw": tutti i dispositivi devono avere il protocollo versione 2 e la stessa copia di `unisono_comune.h`.
 
 ### B · Prova generale: l'unisono autonomo (45')
 
 La flotta intera nella stanza, tutte le specie, l'osservatore acceso e in registrazione. Nessuno tocca le creature.
 
-- **Prima sessione** (circa 4 minuti con il riposo): parte dall'innesco di una specie, scelta a sorte. Si ascolta da tre punti della stanza.
-- **Seconda e terza sessione**: partono dagli inneschi di altre due specie. Con lo stesso ingresso a ondate, ogni volta l'ordine di entrata cambia.
+- **Prima sessione** (poco più di un minuto con il riposo): parte dall'innesco di una specie, scelta a sorte. Si ascolta da tre punti della stanza.
+- **Seconda e terza sessione**: partono dagli inneschi di altre due specie. L'ingresso è sempre immediato; ogni volta cambia chi esce prima e chi resta fino alla fine.
 - **Durante**: un gruppo per volta tiene la scheda di osservazione; gli altri ascoltano con gli occhi chiusi per una battuta su quattro.
-- **Dopo** (15'): cosa si sente della propria specie? Cosa copre cosa? Le uscite sono come le avevamo progettate? L'osservatore conferma che non ci sono sessioni parallele e che le note per secondo stanno nel conto della lezione 10?
+- **Dopo** (15'): cosa si sente della propria specie? Cosa copre cosa? Le uscite sono come le avevamo progettate? La sessione è arrivata ai 60 s o si è svuotata prima? L'osservatore conferma che non ci sono sessioni parallele e che le note per secondo stanno nel conto della lezione 10?
 
 ### C · Prova generale: l'unisono suonato (60')
 
 Entrano le persone esterne. Nessuna spiegazione sulle specie; una frase sola all'ingresso, uguale per tutti, scritta prima: per esempio "sono creature, si possono prendere in mano".
 
 - **20 minuti di vita libera.** Le persone girano, prendono le creature, le toccano. Gli osservatori annotano quali gesti provano, quali scoprono, quali non provano mai.
-- **Le sessioni.** Almeno due unisoni durante la presenza degli esterni: il primo deve partire da un gesto del pubblico, se l'innesco lo permette; il secondo, se il primo non parte, lo avvia un mediatore.
+- **Le sessioni.** Almeno due unisoni durante la presenza degli esterni: il primo deve partire da un gesto del pubblico, se l'innesco lo permette; il secondo, se il primo non parte, lo avvia un mediatore. Si annota se qualcuno fa uscire una creatura per caso e se trova il modo di farla rientrare.
 - **Cosa guardare**: le persone capiscono che la creatura in mano si può suonare? Cosa fanno quando se ne accorgono? Una creatura docile in mano sembra rotta o sembra in ascolto? Una testarda sembra viva o sembra sorda?
 - **10 minuti di intervista** alla fine, a coppie di studenti con una persona esterna: cosa hai fatto, cosa è successo, cosa ti aspettavi.
 
 ### D · Correzioni (30')
 
-Ogni gruppo legge le schede di osservazione che lo riguardano e sceglie **al massimo tre correzioni**, scritte in una tabella: cosa si è visto, cosa si cambia, in quale parametro o funzione. Le correzioni di parametri si fanno con `set` e `save`; quelle di logica e disegno si ricompilano.
+Ogni gruppo legge le schede di osservazione che lo riguardano e sceglie **al massimo tre correzioni**, scritte in una tabella: cosa si è visto, cosa si cambia, in quale parametro o funzione. Le correzioni si fanno nel proprio progetto e si ricompilano; `unisono_comune.h` non si tocca.
 
 Le osservazioni che riguardano tutta la flotta (una specie che copre tutte le altre, un innesco che il pubblico non trova, una disposizione della stanza che non funziona) si portano al docente e si decidono insieme per la lezione 12.
 
@@ -161,7 +162,7 @@ L'involucro si progetta dalla lezione 7. Oggi si monta quello definitivo e si ve
 
 Per la lezione 12, in un'unica cartella di gruppo:
 
-1. **Specie completa** su due dispositivi: `config.h` e `creatura.h` con carattere, stato proprio, reazioni ai nove gesti, messaggi propri, espressione, parte di unisono completa (ruolo, pattern, ottava, innesco, uscita, docilità, ascolto, prontezza, quorum) e visivo della grazia.
+1. **Specie completa** su due dispositivi: il progetto con carattere, stato proprio, reazioni ai nove gesti, messaggi propri, espressione, parte di unisono completa (ruolo, pattern, ottava, innesco, uscita personale, gesto di rientro, docilità, ascolto) e visivo della grazia.
 2. **Involucro montato** su entrambi i dispositivi, conforme alla regola 10, con le prove del blocco E annotate: ascolto, RSSI, gesti touch.
 3. La **tabella delle correzioni** del blocco D, con cosa è stato fatto.
 
@@ -173,14 +174,15 @@ Promemoria per la consegna finale della lezione 12, da preparare da oggi: scheda
 | --- | --- | --- | --- | --- | --- | --- |
 | | | esterno / studente | | | | |
 
-In fondo alla scheda, per ogni sessione di unisono: chi l'ha fatta partire e come, quanti secondi per l'ingresso di tutta la flotta, se qualcuno ha suonato una creatura in mano, cosa si è sentito all'uscita.
+In fondo alla scheda, per ogni sessione di unisono: chi l'ha fatta partire e come, quanti secondi per l'ingresso di tutta la flotta, chi è uscito prima della fine e perché, se qualcuno è rientrato, se qualcuno ha suonato una creatura in mano, cosa si è sentito all'uscita.
 
 ## Punti da decidere
 
 - [ ] **Come si suona la creatura in mano** (§8.4, decisione 7). Senza una decisione presa prima di oggi il blocco C prova solo l'unisono autonomo con persone intorno. La proposta in `unisono-stati.html`: ogni tap suona sempre, quantizzato sul passo più vicino; l'inclinazione sceglie grado e ottava.
 - [ ] **Regola comune del visivo** (§8.6, decisione 8): quella decisa in classe va riportata nel documento di progetto e, se la piattaforma la impone, in `unisono.h`.
 - [ ] **Innesco per il pubblico** (decisione 4): gesto comune, innesco interno o mediatore. Da fissare prima della lezione 12.
-- [ ] **Piattaforma con l'unisono**: questo piano presuppone che `unisono.h` esista e sia caricato. Nel repository non c'è ancora. Senza, la prova generale non si può fare e la lezione 11 diventa una seconda giornata di prove su carta e con il TestSincronia.
+- [ ] **File comune**: questo piano presuppone che ogni specie includa `unisono_comune.h` (protocollo versione 2) senza modificarlo e che compili. Il file è nei progetti dei gruppi ma non ancora in `code/arduino`: va aggiunto al repository. Le specie compilano con le regole nuove, ma la prova su dispositivi con la flotta intera è ancora da fare prima di questa lezione.
+- [ ] **Uscite per solitudine**: una creatura che esce quando resta sola smette di chiamare, e chi arriva dopo non trova la sessione. Decidere se fissare un tempo minimo comune.
 - [ ] **Persone esterne**: chi invitare, quante, e se lo stesso gruppo di persone torna alla lezione 12 o se ne serve uno nuovo, che non abbia già visto le creature.
 - [ ] **Fattore tempo alla lezione 12**: 1, 5 o 10.
 - [ ] **Firmware dell'osservatore**: §11.4 lo descrive, ma non è tra gli sketch di `code/arduino/`. Va scritto o recuperato dalla lezione 9.
