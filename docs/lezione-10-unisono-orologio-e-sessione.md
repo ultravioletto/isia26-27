@@ -225,7 +225,7 @@ Sotto la griglia: specie, ruolo, ottava, timbro (dalla lezione 5), innesco, usci
 
 ## Punti da decidere
 
-- [ ] **File comune nel repository.** `unisono_comune.h` (protocollo versione 2) esiste ed è nei progetti dei gruppi, ma non è ancora in `code/arduino`. Va aggiunto, con la regola che non si modifica nelle copie. Il resto della piattaforma (`config.h` della neutra, comandi `set` e `unisono avvia`) non c'è: i blocchi C ed E si fanno con le specie dei gruppi e con il TestSincronia.
+- [x] **File comune nel repository.** `unisono_comune.h` (protocollo versione 2) è in `code/arduino/unisono_comune`: è l'originale, e nelle copie dei gruppi non si modifica. Il resto della piattaforma (`config.h` della neutra, comandi `set` e `unisono avvia`) non c'è: i blocchi C ed E si fanno con le specie dei gruppi e con il TestSincronia.
 - [ ] **Nessuno sketch suona un pattern sull'orologio condiviso.** Il TestSincronia fa solo un clic sul quarto; ProvaSonora in "Tutti" fa suonare insieme più dispositivi, ma non sull'orologio dell'unisono. Valutare se aggiungere al TestSincronia un pattern di 16 passi letto da seriale, per provare le partiture prima della piattaforma.
 - [ ] **Come si suona la creatura in mano** (§8.4, decisione 7): adottare la proposta di inclinazione e tap quantizzato, o un'altra. Va deciso prima della lezione 11, che prevede l'unisono suonato da persone esterne.
 - [x] **Ingresso nel sonno**: deciso. Si entra senza condizioni da qualsiasi stato, anche dal sonno e da MORTO; non esiste lo stato SPETTATORE.

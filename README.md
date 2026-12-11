@@ -58,6 +58,7 @@ Le prove sul dispositivo, una cartella per sketch.
 | [EsploratoreCoreS3](code/arduino/EsploratoreCoreS3) | Una pagina per ogni sensore e uscita del CoreS3: IMU, bussola, luce, camera, microfono, touch, altoparlante, alimentazione, Wi-Fi, BLE, ESP-NOW, I2C, SD. Con il **laboratorio dei sensi** (lezione 3), comandato dal Monitor seriale: soglia, isteresi, tempo minimo, finestra, pausa e filtro su dieci eventi del §5.1, con i numeri per il Plotter seriale. Scrivi `?` nel Monitor a 115200 baud. |
 | [ProvaSonora](code/arduino/ProvaSonora) | Cosa sa fare l'altoparlante: timbri, registri, inviluppi, accordi, sweep. Con "Tutti" più dispositivi suonano insieme via ESP-NOW. |
 | [TestSincronia](code/arduino/TestSincronia) | Prova dell'orologio condiviso dell'unisono su tre o più dispositivi (PROGETTO.md §8.2–8.3). `banco.py` li pilota via seriale e misura lo scarto. |
+| [unisono_comune](code/arduino/unisono_comune) | Non è uno sketch: è `unisono_comune.h`, il protocollo dell'unisono (versione 2) uguale per tutte le specie. Si copia così com'è nella cartella del proprio sketch e non si modifica; le regole sono in testa al file e in PROGETTO.md §8. |
 | [ProvaBlob](code/arduino/ProvaBlob) | Un blob morbido che rotola con l'inclinazione e si deforma con il suono. |
 | [ProvaSciame](code/arduino/ProvaSciame) | Uno sciame di boids che orbita intorno a un punto guidato dall'inclinazione e si disperde con il suono. |
 | [ProvaScatola](code/arduino/ProvaScatola) | Una stanza vettoriale dietro lo schermo, con oggetti in wireframe che cadono seguendo la gravità vera. |

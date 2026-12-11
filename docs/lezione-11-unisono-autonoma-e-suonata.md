@@ -181,7 +181,7 @@ In fondo alla scheda, per ogni sessione di unisono: chi l'ha fatta partire e com
 - [ ] **Come si suona la creatura in mano** (§8.4, decisione 7). Senza una decisione presa prima di oggi il blocco C prova solo l'unisono autonomo con persone intorno. La proposta in `unisono-stati.html`: ogni tap suona sempre, quantizzato sul passo più vicino; l'inclinazione sceglie grado e ottava.
 - [ ] **Regola comune del visivo** (§8.6, decisione 8): quella decisa in classe va riportata nel documento di progetto e, se la piattaforma la impone, in `unisono.h`.
 - [ ] **Innesco per il pubblico** (decisione 4): gesto comune, innesco interno o mediatore. Da fissare prima della lezione 12.
-- [ ] **File comune**: questo piano presuppone che ogni specie includa `unisono_comune.h` (protocollo versione 2) senza modificarlo e che compili. Il file è nei progetti dei gruppi ma non ancora in `code/arduino`: va aggiunto al repository. Le specie compilano con le regole nuove, ma la prova su dispositivi con la flotta intera è ancora da fare prima di questa lezione.
+- [ ] **File comune**: questo piano presuppone che ogni specie includa `unisono_comune.h` (protocollo versione 2) senza modificarlo e che compili. L'originale è in `code/arduino/unisono_comune`. Le specie compilano con le regole nuove, ma la prova su dispositivi con la flotta intera è ancora da fare prima di questa lezione.
 - [ ] **Uscite per solitudine**: una creatura che esce quando resta sola smette di chiamare, e chi arriva dopo non trova la sessione. Decidere se fissare un tempo minimo comune.
 - [ ] **Persone esterne**: chi invitare, quante, e se lo stesso gruppo di persone torna alla lezione 12 o se ne serve uno nuovo, che non abbia già visto le creature.
 - [ ] **Fattore tempo alla lezione 12**: 1, 5 o 10.

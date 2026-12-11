@@ -320,7 +320,7 @@ Ciò che resta è il **carattere**: il timbro della specie, il ruolo, il pattern
 
 > **Decisione.** La cura non influisce sull'unisono: non esistono soglie d'ingresso. Una creatura trascurata entra in grazia come le altre, e dentro è uguale alle altre.
 
-Le regole di questo capitolo sono quelle del **protocollo versione 2**, fissate dopo la prima prova con le specie dei gruppi (dicembre 2026). Sono scritte una volta sola nel file `unisono_comune.h`, che ogni specie include senza modificarlo, e per esteso nello sketch `code/arduino/TestSincronia`. Un dispositivo con un'altra versione del protocollo viene ignorato. La pagina `docs/unisono-stati.html` descrive una macchina a stati precedente e non è aggiornata.
+Le regole di questo capitolo sono quelle del **protocollo versione 2**, fissate dopo la prima prova con le specie dei gruppi (dicembre 2026). Sono scritte una volta sola nel file `code/arduino/unisono_comune/unisono_comune.h`, che ogni specie copia nel proprio sketch e include senza modificarlo, e per esteso nello sketch `code/arduino/TestSincronia`. Un dispositivo con un'altra versione del protocollo viene ignorato. La pagina `docs/unisono-stati.html` descrive una macchina a stati precedente e non è aggiornata.
 
 ### 8.2 L'orologio condiviso
 
