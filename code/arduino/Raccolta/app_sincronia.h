@@ -8,24 +8,38 @@
 #include <M5CoreS3.h>
 #include <math.h>
 namespace sincronia {
-#line 1 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\TestSincronia\\TestSincronia.ino"
+#line 1 "C:\\Users\\admin\\Documents\\LAVORI\\DIDATTICA\\ISIA\\isia 26 - 27\\code\\arduino\\TestSincronia\\TestSincronia.ino"
 // =====================================================================
-//  Test Sincronia CoreS3
+//  Test Sincronia CoreS3  ·  protocollo dell'unisono, versione 2
 //  Prova dell'orologio condiviso dell'unisono (PROGETTO.md, par. 8.2-8.3)
 //  su tre o più dispositivi con lo stesso sketch.
 //
-//  Uso:
-//    tocco             da libero: entra nella sessione che sente; se non sente
-//                      niente ne apre una nuova. Durante il riposo non fa niente
-//                      in sessione: accende o spegne il clic
+//  VERSIONE 2: le regole sono quelle di unisono_comune.h, il file che tutte
+//  le specie includono senza modificarlo. Questo sketch le riscrive per
+//  esteso, per leggerle e per provarle, e parla con le creature: serve al
+//  docente per aprire una sessione e per osservare. I dispositivi con la
+//  versione 1 vengono ignorati (a schermo: "altri fw").
+//    1. ingresso senza condizioni: chi è libero e sente un SYNC entra subito
+//    2. 90 bpm, griglia 4; chi entra usa i valori del SYNC
+//    3. una sessione dura 60 s (comando "durata" per cambiarla): è il massimo
+//    4. la chiamata non si ferma: SYNC ogni 2 s per tutta la sessione,
+//       inoltrato dai partecipanti; chi arriva a metà entra al passo corrente
+//    5. uscita personale: chi esce prima esce da solo, senza FINE; gli altri
+//       continuano. Non rientra da solo in quella sessione: solo con un gesto
+//    6. fine alla durata: ognuno la calcola sul proprio orologio; il FINE lo
+//       manda solo l'origine, solo alla durata, come conferma
+//    7. se l'origine esce o sparisce, dopo 6 s prende l'orologio l'id più basso
+//    8. riposo di 10 s dopo ogni uscita: non si entra e non si apre
+//    9. non si apre se si sente già una sessione: si entra in quella; tra due
+//       sessioni vince l'origine con l'id più basso
+//   10. non si entra se alla fine mancano meno di 2 s
 //
-//  Una sessione dura 10 s (comando "durata" per cambiarla) e finisce solo
-//  allora: ogni dispositivo calcola la fine sul proprio orologio, l'origine
-//  manda un FINE come conferma. Poi 10 s di riposo senza sessioni nuove.
-//  Non si entra in una sessione a cui mancano meno di 2 s.
-//  Sono valori corti, per le dimostrazioni in aula: la specifica prevede
-//  180 s di sessione, 30 s di riposo e 10 s di soglia (comandi "durata 180"
-//  e "riposo 30000"; la soglia è la costante RESIDUA_MIN).
+//  Uso:
+//    tocco             da libero: rientra nella sessione lasciata, se la sente
+//                      ancora; altrimenti entra nella sessione che sente; se non
+//                      sente niente ne apre una nuova. Nel riposo non fa niente
+//                      in sessione: accende o spegne il clic
+//    pressione lunga   in sessione: uscita personale (esce solo questo dispositivo)
 //
 //  Cosa si vede: un lampo a ogni quarto (giallo sul primo della battuta),
 //  un clic e quattro quadrati con la posizione nella battuta. Se gli
@@ -54,13 +68,19 @@ namespace sincronia {
 //       l'id più basso e tutti si uniscono a quella
 //    7. durata: tutti escono allo stesso passo, anche chi in quel momento
 //       non sente la radio; durante il riposo il tocco non fa niente
+//    8. uscita personale: pressione lunga su B, A e C continuano; B non
+//       rientra da solo; un tocco su B lo fa rientrare al passo giusto
+//    9. esce l'origine: pressione lunga sull'origine, dopo 6 s l'id più
+//       basso prende l'orologio e la sessione finisce quando doveva
 //
 //  Seriale a 115200: ogni SYNC ricevuto e ogni cambio di ruolo. Se nessuno
 //  legge la porta le righe si perdono, ma il loop non si ferma.
-//  Comandi da seriale, per i test: stato, avvia, fine, durata S, riposo MS,
-//  pausa N, isola N, ignora ID, battiti 0|1, clic 0|1, riavvia (N in ms).
-//  "fine" interrompe solo il dispositivo che lo riceve: è uno strumento di
-//  test, la specifica non prevede uscite prima della durata.
+//  Comandi da seriale, per i test: stato, avvia, esci, rientra, fine,
+//  durata S, riposo MS, pausa N, isola N, ignora ID, battiti 0|1, clic 0|1,
+//  riavvia (N in ms).
+//  "esci" è l'uscita personale delle regole (con il riposo); "rientra" il
+//  rientro esplicito. "fine" è uno strumento di test: interrompe il
+//  dispositivo che lo riceve senza riposo, per rimettere a zero le prove.
 //  banco.py, nella stessa cartella, li usa per provare tre dispositivi dal PC.
 //
 //  Il clic parte spento (variabile audio).
@@ -83,9 +103,10 @@ static constexpr uint32_t OGNI_SYNC      = 2000;   // ms tra due SYNC dell'origi
 static constexpr uint8_t  HOP_MAX        = 2;      // un SYNC si inoltra al massimo due volte
 static constexpr uint32_t RITARDO_MIN    = 50, RITARDO_MAX = 300;   // inoltro, ms
 static constexpr uint32_t SILENZIO_ELEZIONE = 6000;  // origine muta: si elegge un'altra
-static constexpr uint16_t DURATA         = 10;     // secondi: la sessione finisce solo qui (specifica: 180)
-static constexpr uint32_t RIPOSO         = 10000;  // ms dopo la fine: niente sessioni nuove (specifica: 30000)
-static constexpr uint32_t RESIDUA_MIN    = 2000;   // ms: se ne mancano meno, l'invito non si accetta (specifica: 10000)
+static constexpr uint16_t DURATA         = 60;     // secondi: la durata massima di una sessione (da rivedere dopo le prove)
+static constexpr uint32_t RIPOSO         = 10000;  // ms dopo ogni uscita: non si entra e non si apre
+static constexpr uint32_t RESIDUA_MIN    = 2000;   // ms: se ne mancano meno, non si entra
+static constexpr uint32_t SENTITA        = 3000;   // ms: un SYNC più vecchio non conta come "sessione che si sente"
 static constexpr double   CORREZIONE_MAX = 10.0;   // ms di correzione per secondo
 static constexpr double   SALTO          = 150.0;  // oltre questo scarto si salta subito
                                                    // (a 10 ms/s, 150 ms richiederebbero 15 s)
@@ -99,7 +120,7 @@ static constexpr uint32_t DURATA_LAMPO   = 90;
 // la struct non corrisponderebbe più ai byte del protocollo. Con packed la struct
 // È il pacchetto: si spedisce così com'è e si rilegge con un cast dei byte ricevuti.
 static constexpr uint16_t MAGIC = 0xC7EA;    // pacchetti di altri sistemi sullo stesso canale vengono ignorati
-static constexpr uint8_t  VERSIONE = 1;      // e anche quelli di una versione diversa del protocollo
+static constexpr uint8_t  VERSIONE = 2;      // e anche quelli di una versione diversa del protocollo (la 1 è il test di prima)
 static constexpr uint8_t  SPECIE_TEST = 0;
 enum { T_ANNUNCIO = 1, T_SYNC = 3, T_FINE = 5 };
 
@@ -139,65 +160,71 @@ const uint8_t BROADCAST[6] = { 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF };   // "a tut
 static constexpr int W = 320, H = 240, BARRA = 40;   // BARRA: altezza della barra informazioni in alto
 
 // colore a 16 bit (5 bit rosso, 6 verde, 5 blu), il formato del display
-#line 137 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\TestSincronia\\TestSincronia.ino"
+#line 158 "C:\\Users\\admin\\Documents\\LAVORI\\DIDATTICA\\ISIA\\isia 26 - 27\\code\\arduino\\TestSincronia\\TestSincronia.ino"
 constexpr uint16_t rgb(uint8_t r, uint8_t g, uint8_t b);
-#line 195 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\TestSincronia\\TestSincronia.ino"
+#line 220 "C:\\Users\\admin\\Documents\\LAVORI\\DIDATTICA\\ISIA\\isia 26 - 27\\code\\arduino\\TestSincronia\\TestSincronia.ino"
 bool isolato();
-#line 196 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\TestSincronia\\TestSincronia.ino"
+#line 221 "C:\\Users\\admin\\Documents\\LAVORI\\DIDATTICA\\ISIA\\isia 26 - 27\\code\\arduino\\TestSincronia\\TestSincronia.ino"
 bool inRiposo();
-#line 202 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\TestSincronia\\TestSincronia.ino"
+#line 227 "C:\\Users\\admin\\Documents\\LAVORI\\DIDATTICA\\ISIA\\isia 26 - 27\\code\\arduino\\TestSincronia\\TestSincronia.ino"
 double oraMs();
-#line 207 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\TestSincronia\\TestSincronia.ino"
+#line 232 "C:\\Users\\admin\\Documents\\LAVORI\\DIDATTICA\\ISIA\\isia 26 - 27\\code\\arduino\\TestSincronia\\TestSincronia.ino"
 void stampa(const char* formato, ...);
-#line 227 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\TestSincronia\\TestSincronia.ino"
+#line 252 "C:\\Users\\admin\\Documents\\LAVORI\\DIDATTICA\\ISIA\\isia 26 - 27\\code\\arduino\\TestSincronia\\TestSincronia.ino"
 void ricevi(const esp_now_recv_info_t* info, const uint8_t* dati, int len);
-#line 249 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\TestSincronia\\TestSincronia.ino"
+#line 274 "C:\\Users\\admin\\Documents\\LAVORI\\DIDATTICA\\ISIA\\isia 26 - 27\\code\\arduino\\TestSincronia\\TestSincronia.ino"
 bool estrai(Arrivo& a);
-#line 260 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\TestSincronia\\TestSincronia.ino"
+#line 285 "C:\\Users\\admin\\Documents\\LAVORI\\DIDATTICA\\ISIA\\isia 26 - 27\\code\\arduino\\TestSincronia\\TestSincronia.ino"
 void intestazione(Intestazione& h, uint8_t tipo);
-#line 265 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\TestSincronia\\TestSincronia.ino"
+#line 290 "C:\\Users\\admin\\Documents\\LAVORI\\DIDATTICA\\ISIA\\isia 26 - 27\\code\\arduino\\TestSincronia\\TestSincronia.ino"
 void invia(const void* p, size_t n);
-#line 269 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\TestSincronia\\TestSincronia.ino"
+#line 294 "C:\\Users\\admin\\Documents\\LAVORI\\DIDATTICA\\ISIA\\isia 26 - 27\\code\\arduino\\TestSincronia\\TestSincronia.ino"
 void inviaAnnuncio();
-#line 277 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\TestSincronia\\TestSincronia.ino"
+#line 302 "C:\\Users\\admin\\Documents\\LAVORI\\DIDATTICA\\ISIA\\isia 26 - 27\\code\\arduino\\TestSincronia\\TestSincronia.ino"
 void inviaSync();
-#line 287 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\TestSincronia\\TestSincronia.ino"
+#line 312 "C:\\Users\\admin\\Documents\\LAVORI\\DIDATTICA\\ISIA\\isia 26 - 27\\code\\arduino\\TestSincronia\\TestSincronia.ino"
 void inviaFine(uint8_t motivo);
-#line 300 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\TestSincronia\\TestSincronia.ino"
+#line 325 "C:\\Users\\admin\\Documents\\LAVORI\\DIDATTICA\\ISIA\\isia 26 - 27\\code\\arduino\\TestSincronia\\TestSincronia.ino"
 long passoCorrente();
-#line 302 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\TestSincronia\\TestSincronia.ino"
+#line 327 "C:\\Users\\admin\\Documents\\LAVORI\\DIDATTICA\\ISIA\\isia 26 - 27\\code\\arduino\\TestSincronia\\TestSincronia.ino"
 void cambiaRuolo(Ruolo r);
-#line 309 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\TestSincronia\\TestSincronia.ino"
+#line 336 "C:\\Users\\admin\\Documents\\LAVORI\\DIDATTICA\\ISIA\\isia 26 - 27\\code\\arduino\\TestSincronia\\TestSincronia.ino"
 void apriSessione();
-#line 319 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\TestSincronia\\TestSincronia.ino"
+#line 346 "C:\\Users\\admin\\Documents\\LAVORI\\DIDATTICA\\ISIA\\isia 26 - 27\\code\\arduino\\TestSincronia\\TestSincronia.ino"
 void chiudi();
-#line 327 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\TestSincronia\\TestSincronia.ino"
+#line 355 "C:\\Users\\admin\\Documents\\LAVORI\\DIDATTICA\\ISIA\\isia 26 - 27\\code\\arduino\\TestSincronia\\TestSincronia.ino"
+void esci();
+#line 367 "C:\\Users\\admin\\Documents\\LAVORI\\DIDATTICA\\ISIA\\isia 26 - 27\\code\\arduino\\TestSincronia\\TestSincronia.ino"
 void finisci(const char* perche);
-#line 336 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\TestSincronia\\TestSincronia.ino"
+#line 376 "C:\\Users\\admin\\Documents\\LAVORI\\DIDATTICA\\ISIA\\isia 26 - 27\\code\\arduino\\TestSincronia\\TestSincronia.ino"
 double residuoMs();
-#line 340 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\TestSincronia\\TestSincronia.ino"
+#line 380 "C:\\Users\\admin\\Documents\\LAVORI\\DIDATTICA\\ISIA\\isia 26 - 27\\code\\arduino\\TestSincronia\\TestSincronia.ino"
 bool sonoIlPiuBasso();
-#line 347 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\TestSincronia\\TestSincronia.ino"
+#line 387 "C:\\Users\\admin\\Documents\\LAVORI\\DIDATTICA\\ISIA\\isia 26 - 27\\code\\arduino\\TestSincronia\\TestSincronia.ino"
 int viciniInSessione();
-#line 355 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\TestSincronia\\TestSincronia.ino"
+#line 395 "C:\\Users\\admin\\Documents\\LAVORI\\DIDATTICA\\ISIA\\isia 26 - 27\\code\\arduino\\TestSincronia\\TestSincronia.ino"
 void gestisciSync(const Sync& s, double tArrivo);
-#line 414 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\TestSincronia\\TestSincronia.ino"
+#line 453 "C:\\Users\\admin\\Documents\\LAVORI\\DIDATTICA\\ISIA\\isia 26 - 27\\code\\arduino\\TestSincronia\\TestSincronia.ino"
+bool puoRientrare();
+#line 459 "C:\\Users\\admin\\Documents\\LAVORI\\DIDATTICA\\ISIA\\isia 26 - 27\\code\\arduino\\TestSincronia\\TestSincronia.ino"
+bool rientra();
+#line 469 "C:\\Users\\admin\\Documents\\LAVORI\\DIDATTICA\\ISIA\\isia 26 - 27\\code\\arduino\\TestSincronia\\TestSincronia.ino"
 void avvia();
-#line 425 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\TestSincronia\\TestSincronia.ino"
+#line 481 "C:\\Users\\admin\\Documents\\LAVORI\\DIDATTICA\\ISIA\\isia 26 - 27\\code\\arduino\\TestSincronia\\TestSincronia.ino"
 void gestisciPacchetto(const Arrivo& a);
-#line 474 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\TestSincronia\\TestSincronia.ino"
+#line 533 "C:\\Users\\admin\\Documents\\LAVORI\\DIDATTICA\\ISIA\\isia 26 - 27\\code\\arduino\\TestSincronia\\TestSincronia.ino"
 void eseguiComando(String c);
-#line 498 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\TestSincronia\\TestSincronia.ino"
+#line 559 "C:\\Users\\admin\\Documents\\LAVORI\\DIDATTICA\\ISIA\\isia 26 - 27\\code\\arduino\\TestSincronia\\TestSincronia.ino"
 void leggiComandi();
-#line 512 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\TestSincronia\\TestSincronia.ino"
+#line 573 "C:\\Users\\admin\\Documents\\LAVORI\\DIDATTICA\\ISIA\\isia 26 - 27\\code\\arduino\\TestSincronia\\TestSincronia.ino"
 void disegnaInfo();
-#line 540 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\TestSincronia\\TestSincronia.ino"
+#line 603 "C:\\Users\\admin\\Documents\\LAVORI\\DIDATTICA\\ISIA\\isia 26 - 27\\code\\arduino\\TestSincronia\\TestSincronia.ino"
 void disegnaCorpo(long battito);
-#line 561 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\TestSincronia\\TestSincronia.ino"
+#line 624 "C:\\Users\\admin\\Documents\\LAVORI\\DIDATTICA\\ISIA\\isia 26 - 27\\code\\arduino\\TestSincronia\\TestSincronia.ino"
 void setup();
-#line 594 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\TestSincronia\\TestSincronia.ino"
+#line 657 "C:\\Users\\admin\\Documents\\LAVORI\\DIDATTICA\\ISIA\\isia 26 - 27\\code\\arduino\\TestSincronia\\TestSincronia.ino"
 void loop();
-#line 137 "C:\\Users\\admin\\Documents\\LAVORI\\ISIA\\isia 26 - 27\\code\\arduino\\TestSincronia\\TestSincronia.ino"
+#line 158 "C:\\Users\\admin\\Documents\\LAVORI\\DIDATTICA\\ISIA\\isia 26 - 27\\code\\arduino\\TestSincronia\\TestSincronia.ino"
 constexpr uint16_t rgb(uint8_t r, uint8_t g, uint8_t b) {
   return ((r & 0xF8) << 8) | ((g & 0xFC) << 3) | (b >> 3);
 }
@@ -215,6 +242,7 @@ uint16_t mioSeq = 0;            // contatore dei miei pacchetti
 Ruolo ruolo = LIBERO;
 uint16_t sessione = 0;          // numero casuale scelto dall'origine
 uint16_t sessioneChiusa = 0;    // sessione finita: i suoi SYNC e FINE in ritardo si ignorano
+uint16_t sessioneLasciata = 0;  // sessione lasciata con l'uscita personale: si ignora finché non si rientra con un gesto
 uint8_t origine = 0, bpm = BPM, griglia = GRIGLIA;
 uint16_t durata = DURATA;         // durata della sessione corrente, s (arriva col SYNC)
 uint16_t durataNuove = DURATA;    // durata delle sessioni che apro io (comando "durata")
@@ -251,6 +279,9 @@ uint16_t sessVicino[256];   // in che sessione dice di essere
 uint16_t ultimoSeq[256];    // ultimo seq visto da quell'id, per scartare i duplicati
 uint32_t tVisto[256];       // quando l'ho visto
 volatile bool idDoppio = false;   // volatile: lo scrive la callback, lo legge il loop
+// pacchetti con un altro magic o un'altra versione: se cresce, nella stanza c'è un firmware vecchio
+volatile uint32_t scartati = 0;
+volatile uint8_t versioneVista = 0;
 
 // per i test: radio spenta fino a un istante, battiti stampati su seriale
 uint32_t isolaFino = 0;
@@ -294,7 +325,7 @@ void ricevi(const esp_now_recv_info_t* info, const uint8_t* dati, int len) {
   int64_t t = esp_timer_get_time();
   if (len < (int)sizeof(Intestazione) || len > 32) return;
   const Intestazione* h = (const Intestazione*)dati;
-  if (h->magic != MAGIC || h->versione != VERSIONE) return;
+  if (h->magic != MAGIC || h->versione != VERSIONE) { scartati++; versioneVista = h->versione; return; }
   // un annuncio col mio id ma da un altro MAC: due dispositivi con lo stesso id
   if (h->tipo == T_ANNUNCIO && h->id == mioId && memcmp(info->src_addr, mioMac, 6) != 0) idDoppio = true;
   portENTER_CRITICAL(&muxCoda);
@@ -364,14 +395,16 @@ void inviaFine(uint8_t motivo) {
 long passoCorrente() { return (long)floor((oraMs() - t0) * bpm * griglia / 60000.0); }
 
 void cambiaRuolo(Ruolo r) {
-  if (r != ruolo) stampa("[%lu] %s -> %s  sessione %u\n", millis(), NOMI_RUOLO[ruolo], NOMI_RUOLO[r], sessione);
+  bool cambia = r != ruolo;
+  if (cambia) stampa("[%lu] %s -> %s  sessione %u\n", millis(), NOMI_RUOLO[ruolo], NOMI_RUOLO[r], sessione);
   ruolo = r;
   ridisegna = true;
+  if (cambia) inviaAnnuncio();   // subito: gli altri sanno che sono entrato, o che non ci sono più
 }
 
 // divento origine di una sessione nuova: per me la sessione inizia adesso
 void apriSessione() {
-  do { sessione = random(1, 65536); } while (sessione == sessioneChiusa);
+  do { sessione = random(1, 65536); } while (sessione == sessioneChiusa || sessione == sessioneLasciata);
   origine = mioId; bpm = BPM; griglia = GRIGLIA; durata = durataNuove;
   t0 = oraMs(); scarto = 0; ultimoErrore = 0; ultimoHop = 0;
   ultimoPasso = -1;
@@ -383,6 +416,19 @@ void apriSessione() {
 void chiudi() {
   sessioneChiusa = sessione;
   inoltroPendente = false;
+  cambiaRuolo(LIBERO);
+}
+
+// l'uscita personale: esce solo questo dispositivo, quando vuole. Niente FINE: la sessione
+// degli altri continua, e se tenevo l'orologio dopo 6 s lo prende l'id più basso.
+// La sessione resta "lasciata": i suoi SYNC non mi fanno rientrare da solo. Poi il riposo
+void esci() {
+  if (ruolo == LIBERO) return;
+  stampa("[%lu] uscita personale dalla sessione %u\n", millis(), sessione);
+  sessioneLasciata = sessione;
+  inoltroPendente = false;
+  riposoFino = millis() + riposoMs;
+  eraInRiposo = true;
   cambiaRuolo(LIBERO);
 }
 
@@ -417,11 +463,11 @@ int viciniInSessione() {
 }
 
 void gestisciSync(const Sync& s, double tArrivo) {
-  if (s.hop > HOP_MAX) return;
+  if (s.hop > HOP_MAX || s.sessione == 0) return;
   // lo ricordo prima di decidere se ignorarlo: così chi è uscito sa comunque che c'è
   // una sessione in corso, e il tocco lo fa rientrare
   ultimoSentito = s; tUltimoSentito = tArrivo;   // anche se lo ignoro: serve a rientrare col tocco
-  if (s.sessione == sessioneChiusa) return;
+  if (s.sessione == sessioneChiusa || s.sessione == sessioneLasciata) return;   // finita, o lasciata da me
 
   // da libero non entro durante il riposo, in una sessione senza durata (firmware vecchio)
   // o in una sessione che sta per finire: entrerei per uscire subito
@@ -456,7 +502,8 @@ void gestisciSync(const Sync& s, double tArrivo) {
     else scarto = ultimoErrore;   // applicato piano nel loop; sostituisce la correzione precedente,
                                   // perché l'ultimo SYNC è l'informazione più fresca
   }
-  origine = s.origine; bpm = s.bpm; griglia = s.griglia; durata = s.durata;
+  origine = s.origine; durata = s.durata;
+  bpm = s.bpm ? s.bpm : BPM; griglia = s.griglia ? s.griglia : GRIGLIA;   // chi entra usa i valori del SYNC
   ultimoHop = s.hop;
   tUltimoSync = millis();
   stampa("[%lu] sync s=%u o=%u hop=%u err=%+.2f ms\n", millis(), s.sessione, s.origine, s.hop, ultimoErrore);
@@ -472,17 +519,32 @@ void gestisciSync(const Sync& s, double tArrivo) {
   }
 }
 
+// c'è una sessione lasciata con l'uscita personale che si sente ancora?
+bool puoRientrare() {
+  return ruolo == LIBERO && sessioneLasciata && ultimoSentito.sessione == sessioneLasciata && oraMs() - tUltimoSentito < SENTITA;
+}
+
+// il rientro esplicito nella sessione lasciata. È un gesto della persona, quindi non aspetta
+// il riposo. Il SYNC si rielabora col suo istante d'arrivo vero: la stima di t0 resta esatta
+bool rientra() {
+  if (!puoRientrare()) return false;
+  sessioneLasciata = 0; riposoFino = millis();
+  gestisciSync(ultimoSentito, tUltimoSentito);
+  return ruolo != LIBERO;
+}
+
 // tocco da libero: se una sessione è in corso ci entra subito, usando l'ultimo SYNC
-// sentito; altrimenti ne apre una nuova. Il SYNC si rielabora col suo istante d'arrivo
-// vero, quindi la stima di t0 resta esatta. Durante il riposo non fa niente
+// sentito; altrimenti ne apre una nuova. Durante il riposo non fa niente.
+// Non si apre una sessione sopra un'altra che si sente: se quella sta per finire, si aspetta
 void avvia() {
   if (ruolo != LIBERO) return;
   if (inRiposo()) { stampa("[%lu] riposo: ancora %lu ms\n", millis(), riposoFino - millis()); return; }
-  if (oraMs() - tUltimoSentito < OGNI_SYNC + 1000) {
-    sessioneChiusa = 0;
+  if (oraMs() - tUltimoSentito < SENTITA) {
+    sessioneChiusa = 0; sessioneLasciata = 0;   // il tocco è un gesto esplicito
     gestisciSync(ultimoSentito, tUltimoSentito);
+    if (ruolo != LIBERO || ultimoSentito.durata * 1000.0 - ultimoSentito.trascorso - (oraMs() - tUltimoSentito) > 0) return;
   }
-  if (ruolo == LIBERO) apriSessione();
+  apriSessione();
 }
 
 // lo smistatore: scarta ciò che non serve e passa il resto a chi lo gestisce
@@ -503,7 +565,7 @@ void gestisciPacchetto(const Arrivo& a) {
       if (a.len == sizeof(Annuncio)) {
         const Annuncio* an = (const Annuncio*)a.dati;
         tVivo[h->id] = ora;
-        sessVicino[h->id] = an->sessione;
+        sessVicino[h->id] = (an->flag & 1) ? an->sessione : 0;   // conta solo chi ha il flag "in unisono"
       }
       break;
     case T_SYNC:
@@ -513,8 +575,10 @@ void gestisciPacchetto(const Arrivo& a) {
       if (a.len == sizeof(Fine)) {
         const Fine* f = (const Fine*)a.dati;
         if (f->sessione == sessioneChiusa) break;
+        // il FINE è solo la conferma della durata: copre chi ha l'orologio un istante indietro.
+        // Uno arrivato prima del tempo non chiude niente (nessuno può far uscire gli altri)
+        if (ruolo != LIBERO && f->sessione == sessione && residuoMs() > RESIDUA_MIN) break;
         invia(a.dati, a.len);   // inoltro una volta, i duplicati li scarta chi riceve
-        // il FINE parte solo alla scadenza: copre chi ha l'orologio un istante indietro
         if (ruolo != LIBERO && f->sessione == sessione) finisci("FINE ricevuto");
         else sessioneChiusa = f->sessione;   // non ero dentro, ma non devo entrarci più
       }
@@ -523,10 +587,11 @@ void gestisciPacchetto(const Arrivo& a) {
 }
 
 // ---------------------------------------------------------------- comandi da seriale
-// per i test: stato, avvia, fine, durata S, riposo MS, pausa N, isola N, ignora ID,
-// battiti 0|1, clic 0|1, riavvia
+// per i test: stato, avvia, esci, rientra, fine, durata S, riposo MS, pausa N, isola N,
+// ignora ID, battiti 0|1, clic 0|1, riavvia
+// esci è l'uscita personale (come la pressione lunga), rientra il rientro esplicito;
 // fine interrompe la sessione SOLO su questo dispositivo, senza FINE né riposo: serve a
-// rimettere a zero i test, la specifica non prevede uscite prima della durata;
+// rimettere a zero i test;
 // durata imposta i secondi delle sessioni che questo dispositivo apre; riposo i ms del riposo;
 // pausa ferma il loop per N ms; isola spegne invio e ricezione per N ms;
 // ignora butta i pacchetti trasmessi da quell'id (0 per nessuno), per provare l'inoltro.
@@ -545,7 +610,9 @@ void eseguiComando(String c) {
            NOMI_RUOLO[ruolo], sessione, origine, ruolo != LIBERO ? passoCorrente() : -1L,
            ultimoErrore, scarto, viciniInSessione(), ruolo != LIBERO ? (long)residuoMs() : -1L,
            inRiposo() ? (long)(riposoFino - millis()) : 0L);
-  else if (nome == "avvia")   avvia();   // come il tocco
+  else if (nome == "avvia")   { if (!rientra()) avvia(); }   // come il tocco
+  else if (nome == "esci")    esci();                        // come la pressione lunga
+  else if (nome == "rientra") stampa("[%lu] rientro: %s\n", millis(), rientra() ? "ok" : "nessuna sessione lasciata che si senta");
   else if (nome == "fine")    { if (ruolo != LIBERO) chiudi(); riposoFino = millis(); }   // solo test
   else if (nome == "durata")  { if (n > 0 && n < 65536) durataNuove = n; stampa("[%lu] durata %u s\n", millis(), durataNuove); }
   else if (nome == "riposo")  { if (n >= 0) riposoMs = n; stampa("[%lu] riposo %lu ms\n", millis(), riposoMs); }
@@ -587,7 +654,9 @@ void disegnaInfo() {
   String r2;
   if (ruolo == LIBERO) {
     r2 = "vicini " + String(viciniInSessione()) + "   mac " + String(mioMac[4], HEX) + ":" + String(mioMac[5], HEX);
-    if (inRiposo()) r2 += "   riposo " + String((riposoFino - millis() + 999) / 1000) + " s";
+    if (puoRientrare()) r2 += "   tocca: rientra";
+    else if (inRiposo()) r2 += "   riposo " + String((riposoFino - millis() + 999) / 1000) + " s";
+    if (scartati) r2 += "   altri fw " + String(scartati) + " (v" + String(versioneVista) + ")";
   } else {
     // il conto alla rovescia: ogni dispositivo lo calcola sul proprio orologio
     long resta = (long)ceil(max(0.0, residuoMs()) / 1000.0);
@@ -608,7 +677,7 @@ void disegnaCorpo(long battito) {
     d.setFont(&fonts::DejaVu18);
     d.setTextDatum(textdatum_t::middle_center);
     d.setTextColor(GRIGIO, NERO);
-    d.drawString(inRiposo() ? "riposo" : "tocca per iniziare", W / 2, (H + BARRA) / 2);
+    d.drawString(puoRientrare() ? "tocca per rientrare" : inRiposo() ? "riposo" : "tocca per iniziare", W / 2, (H + BARRA) / 2);
     return;
   }
   // quattro quadrati: la posizione nella battuta
@@ -659,12 +728,14 @@ void loop() {
   CoreS3.update();   // legge il touch
   uint32_t ora = millis();
 
-  // tocchi (nessun gesto fa uscire dalla grazia: finisce solo alla durata)
+  // tocchi. Da libero: rientra nella sessione lasciata o avvia. In sessione: il tocco breve
+  // accende o spegne il clic, la pressione lunga è l'uscita personale
   auto t = CoreS3.Touch.getDetail();
   if (t.wasClicked()) {
-    if (ruolo == LIBERO) avvia();
+    if (ruolo == LIBERO) { if (!rientra()) avvia(); }
     else { audio = !audio; ridisegna = true; }
   }
+  if (t.wasHold() && ruolo != LIBERO) esci();
 
   leggiComandi();
 
@@ -689,6 +760,9 @@ void loop() {
 
   // fine del riposo: torna "tocca per iniziare"
   if (eraInRiposo && !inRiposo()) { eraInRiposo = false; ridisegna = true; }
+  // la sessione lasciata non si sente più (o si sente di nuovo): cambia la scritta
+  static bool potevaRientrare = false;
+  if (puoRientrare() != potevaRientrare) { potevaRientrare = !potevaRientrare; ridisegna = true; }
 
   // annuncio, con 100 ms casuali in più o in meno perché i dispositivi non trasmettano sempre insieme
   if (ora - tAnnuncio >= OGNI_ANNUNCIO) {
