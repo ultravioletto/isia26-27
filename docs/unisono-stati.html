@@ -108,11 +108,13 @@ ol.regole, ul.punti { margin: 0; padding-left: 1.3em; display: grid; gap: 8px; m
 <main class="pagina">
 
 <header class="testo" style="display:grid;gap:14px">
-  <span class="occhiello">Creature in rete · approfondimento del par. 8</span>
+  <span class="occhiello">Creature in rete · approfondimento del par. 8 · protocollo versione 2</span>
   <h1>Macchina dell'unisono</h1>
-  <p class="sotto">Lo stato di grazia descritto come macchina a stati finiti: quando una creatura diventa attiva, come entra, come esce, cosa succede quando qualcosa va storto e come si recupera.</p>
+  <p class="sotto">Lo stato di grazia descritto come macchina a stati finiti: come una creatura entra, come esce, cosa succede quando qualcosa va storto e come si recupera.</p>
+  <p class="nota">Aggiornata a dicembre 2026 al <b>protocollo versione 2</b>, quello di <code>unisono_comune.h</code> e del TestSincronia: ingresso senza condizioni, chiamata continua, uscita personale, fine alla durata. Rispetto alla versione precedente di questa pagina non esistono più l'attesa da invitato con prontezza e quorum, lo spettatore, la chiusura da parte dell'origine e gli scioglimenti.</p>
   <nav class="indice" aria-label="Indice">
     <a href="#convenzioni">Convenzioni</a>
+    <a href="#regole">Le regole</a>
     <a href="#creatura">Livello creatura</a>
     <a href="#sessione">Livello sessione</a>
     <a href="#grazia">Dentro la grazia</a>
@@ -122,8 +124,8 @@ ol.regole, ul.punti { margin: 0; padding-left: 1.3em; display: grid; gap: 8px; m
     <a href="#timer">Timer</a>
     <a href="#eccezioni">Eccezioni e recupero</a>
     <a href="#invarianti">Invarianti</a>
-    <a href="#decisioni">Decisioni aperte</a>
-    <a href="#test">Stato nel TestSincronia</a>
+    <a href="#decisioni">Decisioni</a>
+    <a href="#test">Stato nel codice</a>
   </nav>
 </header>
 
@@ -137,14 +139,35 @@ ol.regole, ul.punti { margin: 0; padding-left: 1.3em; display: grid; gap: 8px; m
     <div><b>[guardia]</b><span>una condizione che deve essere vera perché l'evento faccia scattare la transizione</span></div>
     <div><b>/ azione</b><span>ciò che il dispositivo fa mentre passa da uno stato all'altro</span></div>
     <div><b>entrata / uscita</b><span>azioni eseguite ogni volta che si entra o si esce da uno stato, da qualsiasi parte</span></div>
-    <div><b><span class="nuovo">nuovo</span></b><span>regola o parametro che PROGETTO.md non prevede ancora e che questa pagina propone</span></div>
+    <div><b><span class="nuovo">v2</span></b><span>regola introdotta o cambiata con il protocollo versione 2</span></div>
   </div>
+</section>
+
+<section id="regole">
+  <span class="occhiello">In breve</span>
+  <h2>Le regole della versione 2</h2>
+  <ol class="regole">
+    <li><b>Ingresso senza condizioni.</b> Chi è libero e sente un SYNC entra subito: niente soglie, niente attese, niente conferme.</li>
+    <li><b>Da tutti gli stati</b> di vita, anche dal sonno, dalla malattia e da <span class="s">MORTO</span>.</li>
+    <li><b>90 bpm, griglia 4.</b> Chi apre manda 90; chi entra usa il valore del SYNC.</li>
+    <li><b>Durata 60 s.</b> È il limite massimo della sessione.</li>
+    <li><b>La chiamata non si ferma.</b> L'origine manda SYNC per tutta la sessione e i partecipanti lo inoltrano: chi arriva a metà entra al passo corrente.</li>
+    <li><b>Uscita personale.</b> Ogni creatura può uscire quando vuole, da sola, senza FINE.</li>
+    <li><b>Fine alla durata.</b> Ognuno la calcola sul proprio orologio; il FINE è solo la conferma dell'origine.</li>
+    <li><b>Il primo SYNC è l'invito.</b> Nessuno scambio prima.</li>
+    <li><b>Se l'origine esce o sparisce</b>, dopo 6 s prende l'orologio l'id più basso.</li>
+    <li><b>Chi è uscita non rientra da sola</b> in quella sessione: solo con un gesto della persona.</li>
+    <li><b>Riposo di 10 s</b> dopo ogni uscita: non si entra e non si apre.</li>
+    <li><b>Non si apre se si sente già una sessione</b>: si entra in quella. Tra due sessioni vince l'origine con l'id più basso.</li>
+    <li><b>Non si entra</b> se alla fine mancano meno di 2 s.</li>
+    <li><b>Accettare sempre, proporre quando si vuole.</b> Le condizioni di una specie valgono solo per proporre.</li>
+  </ol>
 </section>
 
 <section id="creatura">
   <span class="occhiello">Livello 1</span>
   <h2>La creatura e lo stato di grazia</h2>
-  <p class="testo">Visto dalla creatura, l'unisono è una parentesi. Si entra da quasi qualsiasi stato di vita, si mette da parte quello stato e lo si ritrova identico all'uscita. È l'equivalente dello <i>stato storico</i> delle macchine gerarchiche: all'uscita non si torna a <span class="s">SVEGLIO</span> ma allo stato in cui si era.</p>
+  <p class="testo">Visto dalla creatura, l'unisono è una parentesi. Si entra da qualsiasi stato di vita, si mette da parte quello stato e lo si ritrova identico all'uscita. È l'equivalente dello <i>stato storico</i> delle macchine gerarchiche: all'uscita non si torna a <span class="s">SVEGLIO</span> ma allo stato in cui si era. Vale anche per <span class="s">MORTO</span>: una creatura morta entra in grazia con le altre e, finita la sessione, torna morta. <span class="nuovo">v2</span></p>
   <div class="diagramma">
 <pre class="mermaid">
 stateDiagram-v2
@@ -156,10 +179,12 @@ stateDiagram-v2
     SVEGLIO --> ALTRI : soglie, gesti
     ALTRI --> SVEGLIO : isteresi, tempo
   }
-  VITA --> UNISONO : entra in grazia
+  VITA --> UNISONO : sente un SYNC, o propone
   UNISONO --> VITA : esce, torna allo stato salvato
   VITA --> MORTO : salute a zero
   MORTO --> VITA : pressione lunga 5 s
+  MORTO --> UNISONO : sente un SYNC
+  UNISONO --> MORTO : esce, se era morta
 </pre>
   </div>
   <p class="didascalia">ALTRI raggruppa DORME, AFFAMATO, GIOCOSO, ANNOIATO, PROPRIO, SPAVENTATO e MALATO, descritti nei par. 4.3 e 4.4.</p>
@@ -167,67 +192,57 @@ stateDiagram-v2
   <div class="tab"><table>
     <thead><tr><th>Momento</th><th>Cosa fa la creatura</th></tr></thead>
     <tbody>
-      <tr><td><b>Entrata</b> in <span class="s g">UNISONO</span></td><td>salva lo stato di vita corrente con i suoi timer residui; <b>congela</b> bisogni, salute e contatori di decadimento; alza il flag "in unisono" nell'annuncio con il numero di sessione; sostituisce l'espressione dei bisogni con la parte musicale e il battito comune; avvia il contatore "minuti in unisono"</td></tr>
-      <tr><td><b>Durante</b></td><td>nessun bisogno decade e nessuna soglia viene valutata: una creatura affamata non stona. Restano attivi i sensi (servono allo strumento) e la rete</td></tr>
-      <tr><td><b>Uscita</b> da <span class="s g">UNISONO</span></td><td>riprende lo stato salvato con i timer dove erano (uno <span class="s">SPAVENTATO</span> con 8 s residui riparte da 8 s); riavvia il decadimento; abbassa il flag; registra i contatori di vita; salva in memoria</td></tr>
+      <tr><td><b>Entrata</b> in <span class="s g">UNISONO</span></td><td>salva lo stato di vita corrente con i suoi timer residui; <b>congela</b> bisogni, salute e contatori di decadimento; alza il flag "in unisono" nell'annuncio con il numero di sessione, e lo annuncia subito; sostituisce l'espressione dei bisogni con la parte musicale e il battito comune; avvia il contatore "minuti in unisono"</td></tr>
+      <tr><td><b>Durante</b></td><td>nessun bisogno decade e nessuna soglia viene valutata: una creatura affamata non stona. Restano attivi i sensi (servono allo strumento e al gesto di uscita) e la rete</td></tr>
+      <tr><td><b>Uscita</b> da <span class="s g">UNISONO</span></td><td>riprende lo stato salvato con i timer dove erano (uno <span class="s">SPAVENTATO</span> con 8 s residui riparte da 8 s); riavvia il decadimento; abbassa il flag e lo annuncia subito; registra i contatori di vita; salva in memoria. Vale allo stesso modo per la fine alla durata e per l'uscita personale</td></tr>
     </tbody>
   </table></div>
 
-  <div class="attenzione testo"><p><b>Un'incoerenza da risolvere nel par. 4.3.</b> L'ordine di priorità mette <span class="s">MALATO</span> sopra <span class="s g">UNISONO</span>, quindi una creatura malata non potrebbe stare in grazia. La tabella delle transizioni dice invece che si entra in unisono da "qualsiasi stato tranne MORTO". Le due regole non possono valere insieme: vedi la <a href="#decisioni">decisione 1</a>.</p></div>
+  <div class="nota testo"><p><b>Priorità.</b> <span class="s g">UNISONO</span> è il primo nell'ordine di priorità del par. 4.3, sopra <span class="s">MORTO</span> e <span class="s">MALATO</span>: con i bisogni congelati la grazia non cambia niente della vita della creatura, quindi nessuno stato la impedisce. <span class="nuovo">v2</span></p></div>
 </section>
 
 <section id="sessione">
   <span class="occhiello">Livello 2</span>
   <h2>La sessione vista da un dispositivo</h2>
-  <p class="testo">Questa è la macchina che gira dentro ogni dispositivo per tutto il tempo, anche fuori dalla grazia: serve a decidere quando entrare. <span class="s g">GRAZIA</span> qui è un unico stato; il suo interno è nella sezione successiva. Lo stato di livello 1 <span class="s g">UNISONO</span> corrisponde esattamente a <span class="s g">GRAZIA</span> più <span class="s">USCENDO</span>.</p>
+  <p class="testo">Questa è la macchina che gira dentro ogni dispositivo per tutto il tempo, anche fuori dalla grazia. Nella versione 2 è piccola: tra <span class="s">FUORI</span> e <span class="s g">GRAZIA</span> non c'è nessuno stato di attesa. <span class="s g">GRAZIA</span> qui è un unico stato; il suo interno è nella sezione successiva.</p>
   <div class="diagramma">
 <pre class="mermaid">
 stateDiagram-v2
-  [*] --> AVVIO
-  AVVIO --> FUORI : avvio normale
-  AVVIO --> RECUPERO : era in grazia prima del riavvio
-  RECUPERO --> GRAZIA : SYNC della stessa sessione
-  RECUPERO --> FUORI : silenzio 6 s
-  FUORI --> GRAZIA : innesco o tocco
-  FUORI --> INVITATO : SYNC valido
-  FUORI --> SPETTATORE : SYNC, ma dorme
-  INVITATO --> GRAZIA : prontezza e quorum
-  INVITATO --> FUORI : invito caduto o FINE
-  SPETTATORE --> INVITATO : si sveglia
-  SPETTATORE --> FUORI : FINE o silenzio 6 s
-  GRAZIA --> USCENDO : durata, FINE, gesto, scioglimento
+  [*] --> FUORI
+  FUORI --> GRAZIA : SYNC sentito
+  FUORI --> GRAZIA : innesco della specie
+  FUORI --> GRAZIA : gesto di rientro
+  GRAZIA --> USCENDO : durata raggiunta
+  GRAZIA --> USCENDO : uscita personale
   USCENDO --> RIPOSO : dissolvenza finita
-  RIPOSO --> FUORI : 30 s
-  RIPOSO --> GRAZIA : rientro nella stessa sessione
+  RIPOSO --> FUORI : 10 s
+  RIPOSO --> GRAZIA : gesto di rientro
 </pre>
   </div>
 
   <div class="tab"><table>
     <thead><tr><th>Stato</th><th>Significato</th><th>Annuncia</th><th>Bisogni</th></tr></thead>
     <tbody>
-      <tr><td><span class="s">AVVIO</span></td><td>pseudo-stato all'accensione: legge dalla memoria se la creatura era in grazia quando si è spenta</td><td>—</td><td>—</td></tr>
-      <tr><td><span class="s">FUORI</span></td><td>vita normale. Può proporre un unisono (innesco della specie) o accettarne uno (invito)</td><td>sessione 0</td><td>decadono</td></tr>
-      <tr><td><span class="s">INVITATO</span></td><td>ha sentito un SYNC e sta decidendo: aspetta la propria <b>prontezza</b> (0–10 s) e il <b>quorum</b> (quanti partecipanti devono già esserci). Continua la vita normale</td><td>sessione 0</td><td>decadono</td></tr>
-      <tr><td><span class="s">SPETTATORE</span></td><td>dorme e la specie non le permette di entrare: segue l'orologio solo per pulsare in sussurro col battito, senza suonare e senza annunciarsi in sessione</td><td>sessione 0</td><td>decadono (ritmo del sonno)</td></tr>
+      <tr><td><span class="s">FUORI</span></td><td>vita normale. Al primo SYNC valido entra, senza condizioni. Può proporre una sessione (innesco della specie). Se ha lasciato una sessione che è ancora in corso, ne ignora i SYNC finché una persona non fa il gesto di rientro <span class="nuovo">v2</span></td><td>sessione 0</td><td>decadono</td></tr>
       <tr><td><span class="s g">GRAZIA</span></td><td>dentro la sessione: suona, segue o tiene l'orologio. Ha tre regioni parallele</td><td>flag unisono + sessione</td><td>congelati</td></tr>
-      <tr><td><span class="s">USCENDO</span></td><td>dissolvenza d'uscita: la voce sfuma fino alla fine della battuta, poi la creatura torna allo stato salvato. <span class="nuovo">nuovo</span></td><td>flag unisono</td><td>congelati</td></tr>
-      <tr><td><span class="s">RIPOSO</span></td><td>la pausa di 30 s dopo una sessione: non propone e non accetta sessioni nuove. Può rientrare solo nella sessione da cui è uscito involontariamente</td><td>sessione 0</td><td>decadono</td></tr>
-      <tr><td><span class="s">RECUPERO</span></td><td>dopo un riavvio a sessione in corso: per 6 s ascolta se la sessione esiste ancora; se sì rientra subito, senza prontezza né quorum. <span class="nuovo">nuovo</span></td><td>sessione 0</td><td>fermi finché non decide</td></tr>
+      <tr><td><span class="s">USCENDO</span></td><td>dissolvenza d'uscita: la voce sfuma fino alla fine della battuta, poi la creatura torna allo stato salvato. Per la rete è già fuori: il flag si abbassa all'inizio della dissolvenza. È uno stato dell'espressione, lo realizza la specie</td><td>sessione 0</td><td>congelati fino alla fine della dissolvenza</td></tr>
+      <tr><td><span class="s">RIPOSO</span></td><td>la pausa di 10 s dopo ogni uscita, alla durata o personale: non entra e non propone. Ne esce prima solo con il gesto di rientro nella sessione lasciata <span class="nuovo">v2</span></td><td>sessione 0</td><td>decadono</td></tr>
     </tbody>
   </table></div>
+  <p class="testo nota">All'accensione la creatura parte sempre da <span class="s">FUORI</span>, con lo stato di vita salvato. Se una sessione è in corso, ci rientra al primo SYNC come chiunque altro: non serve uno stato di recupero.</p>
 </section>
 
 <section id="grazia">
   <span class="occhiello">Dentro GRAZIA · regione 1</span>
   <h2>Chi tiene l'orologio</h2>
-  <p class="testo">La prima regione dice che ruolo ha il dispositivo rispetto al tempo comune. Si entra come <span class="s">ORIGINE</span> se la creatura ha proposto la sessione, come <span class="s">PARTECIPANTE</span> se ha accettato un invito. Lo stato <span class="s">ORFANO</span> rende esplicito un momento che il par. 8.3 descrive solo a parole: l'origine tace, ma la musica continua sull'orologio di ciascuno.</p>
+  <p class="testo">La prima regione dice che ruolo ha il dispositivo rispetto al tempo comune. Si entra come <span class="s">ORIGINE</span> se la creatura ha proposto la sessione, come <span class="s">PARTECIPANTE</span> se ha sentito un SYNC. Lo stato <span class="s">ORFANO</span> rende esplicito un momento che il par. 8.3 descrive a parole: l'origine tace, ma la musica continua sull'orologio di ciascuno. Da ogni stato si esce alla durata o con l'uscita personale.</p>
   <div class="diagramma">
 <pre class="mermaid">
 stateDiagram-v2
   state ingresso <<choice>>
   [*] --> ingresso
   ingresso --> ORIGINE : ha proposto
-  ingresso --> PARTECIPANTE : ha accettato
+  ingresso --> PARTECIPANTE : ha sentito un SYNC
   ORIGINE --> ORIGINE : ogni 2 s manda SYNC
   PARTECIPANTE --> PARTECIPANTE : SYNC, corregge t0
   PARTECIPANTE --> ORFANO : nessun SYNC da 3 s
@@ -235,16 +250,17 @@ stateDiagram-v2
   ORFANO --> ORIGINE : 6 s e sono il più basso
   ORIGINE --> PARTECIPANTE : origine con id più basso
   PARTECIPANTE --> PARTECIPANTE : sessione migliore, migra
-  ORIGINE --> [*] : solo da 10 s
-  ORFANO --> [*] : silenzio 15 s
+  ORIGINE --> [*] : durata, o uscita personale
+  PARTECIPANTE --> [*] : durata, o uscita personale
+  ORFANO --> [*] : durata, o uscita personale
 </pre>
   </div>
   <div class="tab"><table>
     <thead><tr><th>Stato</th><th>Cosa fa</th><th>Trasmette</th></tr></thead>
     <tbody>
-      <tr><td><span class="s">ORIGINE</span></td><td>tiene l'orologio: il suo <code>t0</code> è il riferimento. Conta i partecipanti visibili negli annunci</td><td>SYNC ogni 2 s, con il tempo trascorso</td></tr>
-      <tr><td><span class="s">PARTECIPANTE</span></td><td>calcola il passo dal proprio <code>t0</code>, lo corregge a ogni SYNC, inoltra i SYNC fino a hop 2</td><td>inoltri, dopo 50–300 ms casuali</td></tr>
-      <tr><td><span class="s">ORFANO</span></td><td>non sente l'orologio da 3 s: continua a suonare sul proprio <code>t0</code> (la deriva in pochi secondi è sotto il millisecondo) e aspetta. <span class="nuovo">nuovo come stato</span></td><td>nulla di speciale</td></tr>
+      <tr><td><span class="s">ORIGINE</span></td><td>tiene l'orologio: il suo <code>t0</code> è il riferimento. Chiama per tutta la sessione: ogni SYNC è un invito per chi arriva</td><td>SYNC ogni 2 s, con il tempo trascorso e la durata</td></tr>
+      <tr><td><span class="s">PARTECIPANTE</span></td><td>calcola il passo dal proprio <code>t0</code>, lo corregge a ogni SYNC, inoltra i SYNC fino a hop 2</td><td>inoltri, dopo 50–300 ms casuali, al massimo uno ogni 1,5 s</td></tr>
+      <tr><td><span class="s">ORFANO</span></td><td>non sente l'orologio da 3 s: continua a suonare sul proprio <code>t0</code> (la deriva in pochi secondi è sotto il millisecondo) e aspetta. Nel codice è implicito: è un partecipante che non riceve SYNC</td><td>nulla di speciale</td></tr>
     </tbody>
   </table></div>
   <p class="testo nota">La regola che risolve tutti i conflitti di questa regione è una sola: <b>vince l'id più basso</b>. Ogni dispositivo la applica da solo, guardando la propria tabella dei vicini, e tutti arrivano alla stessa conclusione senza votare né negoziare.</p>
@@ -253,7 +269,7 @@ stateDiagram-v2
 <section id="voce">
   <span class="occhiello">Dentro GRAZIA · regione 2</span>
   <h2>La voce: autonoma e suonata</h2>
-  <p class="testo">La seconda regione è indipendente dall'orologio: un'origine può essere in mano a qualcuno, un orfano può suonare da solo. Descrive il par. 8.5.</p>
+  <p class="testo">La seconda regione è indipendente dall'orologio: un'origine può essere in mano a qualcuno, un orfano può suonare da solo. Descrive il par. 8.5. Il modo di suonare la creatura in mano è ancora una proposta (par. 8.4): il protocollo versione 2 non lo tocca.</p>
   <div class="diagramma">
 <pre class="mermaid">
 stateDiagram-v2
@@ -274,18 +290,19 @@ stateDiagram-v2
       <tr><td><span class="s">RITORNO</span></td><td>la voce autonoma risale in 2 s di dissolvenza, così posare la creatura non produce un salto</td></tr>
     </tbody>
   </table></div>
+  <p class="testo attenzione"><b>Gesti che si sovrappongono.</b> Il gesto di uscita personale e i gesti dello strumento usano gli stessi sensi. Ogni specie deve scegliere per l'uscita un gesto che non si faccia per caso mentre si suona (una pressione lunga, la creatura capovolta), altrimenti chi la prende in mano la fa uscire senza volerlo.</p>
 </section>
 
 <section id="aggancio">
   <span class="occhiello">Dentro GRAZIA · regione 3</span>
   <h2>L'aggancio del tempo</h2>
-  <p class="testo">La terza regione è interna all'orologio e vale per partecipanti e orfani. Ogni SYNC dà una stima di <code>t0</code>; lo <b>scarto</b> tra la stima e il <code>t0</code> attuale decide come correggere. Nel TestSincronia lo scarto mediano misurato è 0,03 ms.</p>
+  <p class="testo">La terza regione è interna all'orologio e vale per partecipanti e orfani. Ogni SYNC dà una stima di <code>t0</code>; lo <b>scarto</b> tra la stima e il <code>t0</code> attuale decide come correggere. Nel TestSincronia (versione 1) lo scarto mediano misurato era 0,03 ms.</p>
   <div class="tab"><table>
     <thead><tr><th>Stato</th><th>Quando</th><th>Cosa succede</th></tr></thead>
     <tbody>
       <tr><td><span class="s">AGGANCIATO</span></td><td>scarto sotto 1 ms</td><td>nessuna correzione percepibile</td></tr>
       <tr><td><span class="s">IN_CORREZIONE</span></td><td>scarto tra 1 e 150 ms</td><td><code>t0</code> si sposta al massimo di 10 ms al secondo: nessuno salta, la musica scivola in fase</td></tr>
-      <tr><td><span class="s">SALTO</span></td><td>scarto oltre 150 ms (ingresso, migrazione, ritorno da un isolamento lungo)</td><td><code>t0</code> prende subito la stima. Un passo già suonato non si risuona mai; al massimo se ne salta uno</td></tr>
+      <tr><td><span class="s">SALTO</span></td><td>scarto oltre 150 ms (ingresso, rientro, migrazione, ritorno da un isolamento lungo)</td><td><code>t0</code> prende subito la stima. Un passo già suonato non si risuona mai; al massimo se ne salta uno</td></tr>
     </tbody>
   </table></div>
 </section>
@@ -293,50 +310,39 @@ stateDiagram-v2
 <section id="transizioni">
   <span class="occhiello">Tabella completa</span>
   <h2>Transizioni</h2>
-  <p class="testo">Ogni riga è una transizione: da quale stato, con quale evento, sotto quale guardia, con quale azione, verso quale stato. Gli id servono a citarle nei casi di eccezione.</p>
+  <p class="testo">Ogni riga è una transizione: da quale stato, con quale evento, sotto quale guardia, con quale azione, verso quale stato. Gli id servono a citarle nei casi di eccezione. Gli id delle transizioni tolte con la versione 2 (A2–A4, F3–F9, G6, G9, U3, U9) non sono stati riusati.</p>
   <div class="tab"><table>
     <thead><tr><th>Id</th><th>Da</th><th>Evento</th><th>Guardia</th><th>Azione</th><th>A</th></tr></thead>
     <tbody>
       <tr class="gruppo"><td colspan="6">Accensione</td></tr>
-      <tr><td class="id">A1</td><td><span class="s">AVVIO</span></td><td>accensione</td><td>in memoria non risulta una sessione in corso</td><td>vita normale</td><td><span class="s">FUORI</span></td></tr>
-      <tr><td class="id">A2</td><td><span class="s">AVVIO</span></td><td>accensione</td><td>in memoria risulta la sessione <i>s</i> e lo spegnimento è avvenuto da meno di 3 min</td><td>avvia il timer di recupero</td><td><span class="s">RECUPERO</span></td></tr>
-      <tr><td class="id">A3</td><td><span class="s">RECUPERO</span></td><td>SYNC di <i>s</i></td><td>—</td><td>entra direttamente, <code>t0</code> dal SYNC</td><td><span class="s">PARTECIPANTE</span></td></tr>
-      <tr><td class="id">A4</td><td><span class="s">RECUPERO</span></td><td>silenzio 6 s, o SYNC di un'altra sessione</td><td>—</td><td>ripristina lo stato di vita salvato; un SYNC diverso viene trattato come in F2</td><td><span class="s">FUORI</span></td></tr>
+      <tr><td class="id">A1</td><td>—</td><td>accensione</td><td>—</td><td>riprende lo stato di vita salvato; nessuna memoria delle sessioni precedenti</td><td><span class="s">FUORI</span></td></tr>
 
       <tr class="gruppo"><td colspan="6">Fuori dalla grazia</td></tr>
-      <tr><td class="id">F1</td><td><span class="s">FUORI</span></td><td>innesco della specie (gesto o condizione interna)</td><td>nessuna sessione udibile negli ultimi 3 s</td><td>sessione casuale, <code>t0</code> = adesso, primo SYNC subito (vale da invito)</td><td><span class="s">ORIGINE</span></td></tr>
-      <tr><td class="id">F1b</td><td><span class="s">FUORI</span></td><td>innesco della specie o tocco</td><td>una sessione è udibile</td><td>entra in quella, con l'ultimo SYNC sentito, senza prontezza né quorum</td><td><span class="s">PARTECIPANTE</span></td></tr>
-      <tr><td class="id">F2</td><td><span class="s">FUORI</span></td><td>SYNC</td><td>sessione non chiusa per me, hop fino a 2, durata residua almeno 10 s <span class="nuovo">nuovo</span>, la creatura è sveglia</td><td>ricorda il SYNC, avvia la prontezza</td><td><span class="s">INVITATO</span></td></tr>
-      <tr><td class="id">F3</td><td><span class="s">FUORI</span></td><td>SYNC</td><td>come F2, ma la creatura dorme e la specie non consente di entrare</td><td>segue l'orologio per il battito in sussurro</td><td><span class="s">SPETTATORE</span></td></tr>
-      <tr><td class="id">F4</td><td><span class="s">INVITATO</span></td><td>prontezza scaduta</td><td>quorum soddisfatto: almeno <i>q</i> annunci con il flag di questa sessione</td><td>entrata in UNISONO (livello 1), <code>t0</code> dall'ultimo SYNC</td><td><span class="s">PARTECIPANTE</span></td></tr>
-      <tr><td class="id">F5</td><td><span class="s">INVITATO</span></td><td>prontezza scaduta</td><td>quorum non soddisfatto</td><td>riprova al prossimo SYNC</td><td><span class="s">INVITATO</span></td></tr>
-      <tr><td class="id">F6</td><td><span class="s">INVITATO</span></td><td>SYNC di un'altra sessione</td><td>la sua origine ha un id più basso</td><td>sostituisce l'invito, la prontezza continua</td><td><span class="s">INVITATO</span></td></tr>
-      <tr><td class="id">F7</td><td><span class="s">INVITATO</span></td><td>nessun SYNC da 6 s, oppure FINE</td><td>—</td><td>dimentica l'invito</td><td><span class="s">FUORI</span></td></tr>
-      <tr><td class="id">F8</td><td><span class="s">SPETTATORE</span></td><td>si sveglia</td><td>la sessione è ancora udibile</td><td>avvia la prontezza</td><td><span class="s">INVITATO</span></td></tr>
-      <tr><td class="id">F9</td><td><span class="s">SPETTATORE</span></td><td>FINE, o silenzio 6 s</td><td>—</td><td>smette di pulsare</td><td><span class="s">FUORI</span></td></tr>
+      <tr><td class="id">F1</td><td><span class="s">FUORI</span></td><td>innesco della specie (gesto o condizione interna)</td><td>nessuna sessione udibile negli ultimi 3 s</td><td>sessione casuale, <code>t0</code> = adesso, 90 bpm, durata 60 s; primo SYNC subito (vale da invito)</td><td><span class="s">ORIGINE</span></td></tr>
+      <tr><td class="id">F1b</td><td><span class="s">FUORI</span></td><td>innesco della specie</td><td>una sessione è udibile e le mancano almeno 2 s</td><td>entra in quella, con l'ultimo SYNC sentito; se era la sessione lasciata, dimentica di averla lasciata</td><td><span class="s">PARTECIPANTE</span></td></tr>
+      <tr><td class="id">F1c</td><td><span class="s">FUORI</span></td><td>innesco della specie</td><td>una sessione è udibile ma le mancano meno di 2 s</td><td>niente: non entra e non ne apre un'altra sopra <span class="nuovo">v2</span></td><td><span class="s">FUORI</span></td></tr>
+      <tr><td class="id">F2</td><td><span class="s">FUORI</span></td><td>SYNC</td><td>sessione non finita e non lasciata, hop fino a 2, durata diversa da 0, durata residua almeno 2 s. Nessuna guardia sullo stato di vita né sui bisogni <span class="nuovo">v2</span></td><td>entrata in UNISONO (livello 1), <code>t0</code> dal SYNC, annuncio immediato con il flag</td><td><span class="s">PARTECIPANTE</span></td></tr>
+      <tr><td class="id">F10</td><td><span class="s">FUORI</span> o <span class="s">RIPOSO</span></td><td>SYNC</td><td>è la sessione lasciata, oppure sono in riposo</td><td>ricorda il SYNC (serve al rientro), non entra <span class="nuovo">v2</span></td><td>invariato</td></tr>
 
       <tr class="gruppo"><td colspan="6">Dentro la grazia: orologio</td></tr>
-      <tr><td class="id">G1</td><td><span class="s">ORIGINE</span></td><td>sono passati 2 s dall'ultimo SYNC</td><td>—</td><td>manda SYNC con il tempo trascorso</td><td><span class="s">ORIGINE</span></td></tr>
-      <tr><td class="id">G2</td><td><span class="s">PARTECIPANTE</span></td><td>SYNC della mia sessione</td><td>—</td><td>stima <code>t0</code>, corregge (regione 3), programma l'inoltro se hop &lt; 2</td><td><span class="s">PARTECIPANTE</span></td></tr>
+      <tr><td class="id">G1</td><td><span class="s">ORIGINE</span></td><td>sono passati 2 s dall'ultimo SYNC</td><td>—</td><td>manda SYNC con il tempo trascorso e la durata</td><td><span class="s">ORIGINE</span></td></tr>
+      <tr><td class="id">G2</td><td><span class="s">PARTECIPANTE</span></td><td>SYNC della mia sessione</td><td>—</td><td>stima <code>t0</code>, corregge (regione 3); programma l'inoltro se hop &lt; 2 e l'ultimo inoltro è di almeno 1,5 s fa</td><td><span class="s">PARTECIPANTE</span></td></tr>
       <tr><td class="id">G3</td><td><span class="s">PARTECIPANTE</span></td><td>nessun SYNC da 3 s</td><td>—</td><td>continua sul proprio <code>t0</code></td><td><span class="s">ORFANO</span></td></tr>
       <tr><td class="id">G4</td><td><span class="s">ORFANO</span></td><td>SYNC della mia sessione</td><td>—</td><td>come G2; l'origine può essere cambiata</td><td><span class="s">PARTECIPANTE</span></td></tr>
-      <tr><td class="id">G5</td><td><span class="s">ORFANO</span></td><td>nessun SYNC da 6 s</td><td>nessun vicino vivo della sessione ha un id più basso del mio</td><td>stessa sessione, stesso <code>t0</code>, SYNC subito</td><td><span class="s">ORIGINE</span></td></tr>
-      <tr><td class="id">G6</td><td><span class="s">ORFANO</span></td><td>nessun SYNC da 15 s</td><td>nessuno ha preso l'orologio</td><td>scioglimento locale, sessione <b>non</b> segnata come chiusa</td><td><span class="s">USCENDO</span></td></tr>
+      <tr><td class="id">G5</td><td><span class="s">ORFANO</span></td><td>nessun SYNC da 6 s</td><td>nessun vicino vivo della sessione ha un id più basso del mio</td><td>stessa sessione, stesso <code>t0</code>, stessa durata; SYNC subito</td><td><span class="s">ORIGINE</span></td></tr>
       <tr><td class="id">G7</td><td><span class="s">ORIGINE</span></td><td>SYNC della mia sessione da un'altra origine</td><td>la sua origine ha un id più basso del mio</td><td>cede l'orologio (doppia elezione)</td><td><span class="s">PARTECIPANTE</span></td></tr>
-      <tr><td class="id">G8</td><td>qualsiasi in GRAZIA</td><td>SYNC di un'altra sessione</td><td>la sua origine ha un id più basso della mia origine</td><td>migra: nuova sessione, nuovo <code>t0</code> (salto di fase)</td><td><span class="s">PARTECIPANTE</span></td></tr>
-      <tr><td class="id">G9</td><td><span class="s">ORIGINE</span></td><td>meno di un altro partecipante visibile per 10 s</td><td>—</td><td>manda FINE con motivo 3 (scioglimento)</td><td><span class="s">USCENDO</span></td></tr>
+      <tr><td class="id">G8</td><td>qualsiasi in GRAZIA</td><td>SYNC di un'altra sessione</td><td>la sua origine ha un id più basso della mia origine; non è una sessione finita o lasciata</td><td>migra: nuova sessione, nuovo <code>t0</code>, nuova durata (salto di fase)</td><td><span class="s">PARTECIPANTE</span></td></tr>
 
       <tr class="gruppo"><td colspan="6">Uscita</td></tr>
-      <tr><td class="id">U1</td><td>qualsiasi in GRAZIA</td><td>il tempo trascorso raggiunge la durata</td><td>durata diversa da 0</td><td>l'origine manda FINE con motivo 1; tutti escono da soli allo stesso passo, anche senza sentire il FINE</td><td><span class="s">USCENDO</span></td></tr>
-      <tr><td class="id">U2</td><td>qualsiasi in GRAZIA</td><td>FINE della mia sessione</td><td>—</td><td>inoltra il FINE una volta, segna la sessione come chiusa</td><td><span class="s">USCENDO</span></td></tr>
-      <tr><td class="id">U3</td><td><span class="s">ORIGINE</span></td><td>gesto di chiusura</td><td>la specie permette all'origine di chiudere per tutti</td><td>FINE tre volte, motivo 2</td><td><span class="s">USCENDO</span></td></tr>
-      <tr><td class="id">U4</td><td><span class="s">PARTECIPANTE</span> o <span class="s">ORFANO</span></td><td>gesto di uscita individuale (capovolta, nella specie neutra)</td><td>la specie lo permette</td><td>segna la sessione come chiusa per me</td><td><span class="s">USCENDO</span></td></tr>
-      <tr><td class="id">U5</td><td><span class="s">ORIGINE</span></td><td>gesto di uscita individuale</td><td>la specie lo permette</td><td>smette di mandare SYNC senza FINE: gli altri eleggono dopo 6 s (vedi <a href="#decisioni">decisione 2</a>)</td><td><span class="s">USCENDO</span></td></tr>
-      <tr><td class="id">U6</td><td>qualsiasi in GRAZIA</td><td>batteria critica</td><td>—</td><td>come U4 o U5, senza dissolvenza lunga</td><td><span class="s">USCENDO</span></td></tr>
+      <tr><td class="id">U1</td><td>qualsiasi in GRAZIA</td><td>il tempo trascorso raggiunge la durata</td><td>—</td><td>l'origine manda FINE tre volte, motivo 1; tutti escono da soli allo stesso passo, anche senza sentire il FINE; la sessione è finita</td><td><span class="s">USCENDO</span></td></tr>
+      <tr><td class="id">U2</td><td>qualsiasi in GRAZIA</td><td>FINE della mia sessione</td><td>alla durata mancano meno di 2 s</td><td>inoltra il FINE una volta, segna la sessione come finita</td><td><span class="s">USCENDO</span></td></tr>
+      <tr><td class="id">U2b</td><td>qualsiasi in GRAZIA</td><td>FINE della mia sessione</td><td>alla durata mancano più di 2 s</td><td>lo ignora: nessuno può chiudere la sessione agli altri <span class="nuovo">v2</span></td><td>invariato</td></tr>
+      <tr><td class="id">U4</td><td><span class="s">PARTECIPANTE</span> o <span class="s">ORFANO</span></td><td>uscita personale: un gesto o una condizione scelti dalla specie</td><td>—</td><td>segna la sessione come lasciata; abbassa il flag e lo annuncia subito; smette di inoltrare; nessun FINE</td><td><span class="s">USCENDO</span></td></tr>
+      <tr><td class="id">U5</td><td><span class="s">ORIGINE</span></td><td>uscita personale</td><td>—</td><td>come U4, e smette di mandare SYNC: gli altri eleggono dopo 6 s (G5), con la stessa fine</td><td><span class="s">USCENDO</span></td></tr>
+      <tr><td class="id">U6</td><td>qualsiasi in GRAZIA</td><td>batteria critica</td><td>la specie lo prevede</td><td>come U4 o U5, senza dissolvenza lunga</td><td><span class="s">USCENDO</span></td></tr>
       <tr><td class="id">U7</td><td><span class="s">USCENDO</span></td><td>fine della battuta in corso (al massimo 2 s)</td><td>—</td><td>uscita da UNISONO (livello 1): ripristina lo stato salvato</td><td><span class="s">RIPOSO</span></td></tr>
-      <tr><td class="id">U8</td><td><span class="s">RIPOSO</span></td><td>sono passati 30 s</td><td>—</td><td>—</td><td><span class="s">FUORI</span></td></tr>
-      <tr><td class="id">U9</td><td><span class="s">RIPOSO</span></td><td>SYNC della sessione appena lasciata</td><td>l'uscita era involontaria (G6, G9) e la sessione non è chiusa per me</td><td>rientra, salto di fase</td><td><span class="s">PARTECIPANTE</span></td></tr>
-      <tr><td class="id">U10</td><td><span class="s">RIPOSO</span></td><td>tocco o gesto di rientro</td><td>la sessione appena lasciata è udibile</td><td>dimentica la chiusura, rientra con l'ultimo SYNC</td><td><span class="s">PARTECIPANTE</span></td></tr>
+      <tr><td class="id">U8</td><td><span class="s">RIPOSO</span></td><td>sono passati 10 s dall'uscita</td><td>—</td><td>—</td><td><span class="s">FUORI</span></td></tr>
+      <tr><td class="id">U10</td><td><span class="s">RIPOSO</span> o <span class="s">FUORI</span></td><td>gesto di rientro della persona</td><td>la sessione lasciata è udibile (un suo SYNC negli ultimi 3 s) e le mancano almeno 2 s</td><td>dimentica di averla lasciata, chiude il riposo, rientra con l'ultimo SYNC (salto di fase)</td><td><span class="s">PARTECIPANTE</span></td></tr>
     </tbody>
   </table></div>
 </section>
@@ -344,41 +350,40 @@ stateDiagram-v2
 <section id="timer">
   <span class="occhiello">Parametri</span>
   <h2>Timer e soglie</h2>
+  <p class="testo">Sono le costanti di <code>unisono_comune.h</code>, uguali per tutte le specie e riportate nell'Appendice A.</p>
   <div class="tab"><table>
-    <thead><tr><th>Nome</th><th>Valore</th><th>Fa scattare</th><th>Fonte</th></tr></thead>
+    <thead><tr><th>Nome</th><th>Valore</th><th>Fa scattare</th><th>Nota</th></tr></thead>
     <tbody>
-      <tr><td>intervallo SYNC</td><td class="v">2 s</td><td>G1</td><td>Appendice A</td></tr>
-      <tr><td>ritardo d'inoltro</td><td class="v">50–300 ms</td><td>inoltro in G2</td><td>Appendice A</td></tr>
-      <tr><td>orfano</td><td class="v">3 s</td><td>G3</td><td><span class="nuovo">nuovo</span> un SYNC e mezzo perso</td></tr>
-      <tr><td>elezione</td><td class="v">6 s</td><td>G5</td><td>Appendice A</td></tr>
-      <tr><td>silenzio totale</td><td class="v">15 s</td><td>G6</td><td>TestSincronia <span class="nuovo">nuovo</span></td></tr>
-      <tr><td>solitudine (scioglimento)</td><td class="v">10 s</td><td>G9</td><td>Appendice A</td></tr>
-      <tr><td>durata della sessione</td><td class="v">180 s</td><td>U1</td><td>Appendice A</td></tr>
-      <tr><td>durata residua minima per entrare</td><td class="v">10 s</td><td>guardia di F2</td><td><span class="nuovo">nuovo</span></td></tr>
-      <tr><td>prontezza</td><td class="v">0–10 s</td><td>F4, F5</td><td>Appendice A, tratto di carattere</td></tr>
-      <tr><td>quorum</td><td class="v">0–4</td><td>guardia di F4</td><td>Appendice A, tratto di carattere</td></tr>
-      <tr><td>invito caduto</td><td class="v">6 s</td><td>F7</td><td><span class="nuovo">nuovo</span> uguale all'elezione</td></tr>
-      <tr><td>dissolvenza d'uscita</td><td class="v">fine battuta, max 2 s</td><td>U7</td><td><span class="nuovo">nuovo</span></td></tr>
-      <tr><td>riposo tra sessioni</td><td class="v">30 s</td><td>U8</td><td>Appendice A</td></tr>
-      <tr><td>finestra di recupero dopo riavvio</td><td class="v">6 s</td><td>A3, A4</td><td><span class="nuovo">nuovo</span></td></tr>
-      <tr><td>fine di "in mano"</td><td class="v">ferma 3 s</td><td>regione voce</td><td>Appendice A, sensi</td></tr>
-      <tr><td>dissolvenza mano → voce</td><td class="v">2 s</td><td>regione voce</td><td>Appendice A</td></tr>
-      <tr><td>correzione massima</td><td class="v">10 ms/s</td><td>regione 3</td><td>Appendice A</td></tr>
-      <tr><td>soglia di salto</td><td class="v">150 ms</td><td>regione 3</td><td>TestSincronia <span class="nuovo">nuovo</span></td></tr>
+      <tr><td>intervallo SYNC</td><td class="v">2 s</td><td>G1</td><td>per tutta la sessione</td></tr>
+      <tr><td>annuncio</td><td class="v">1 s, ±100 ms</td><td>tabella dei vicini</td><td>più uno immediato a ogni entrata e uscita <span class="nuovo">v2</span></td></tr>
+      <tr><td>ritardo d'inoltro</td><td class="v">50–300 ms</td><td>inoltro in G2</td><td>al massimo uno ogni 1,5 s</td></tr>
+      <tr><td>orfano</td><td class="v">3 s</td><td>G3</td><td>un SYNC e mezzo perso</td></tr>
+      <tr><td>elezione</td><td class="v">6 s</td><td>G5</td><td>vince l'id più basso</td></tr>
+      <tr><td>sessione udibile</td><td class="v">3 s</td><td>guardie di F1, F1b, U10</td><td>un SYNC più vecchio non conta</td></tr>
+      <tr><td>durata della sessione</td><td class="v">60 s</td><td>U1</td><td>era 180 s <span class="nuovo">v2</span></td></tr>
+      <tr><td>durata residua minima per entrare</td><td class="v">2 s</td><td>guardie di F1b, F2, U10; U2</td><td>era 10 s <span class="nuovo">v2</span></td></tr>
+      <tr><td>riposo dopo ogni uscita</td><td class="v">10 s</td><td>U8</td><td>era 30 s <span class="nuovo">v2</span></td></tr>
+      <tr><td>dissolvenza d'uscita</td><td class="v">fine battuta, max 2 s</td><td>U7</td><td>della specie</td></tr>
+      <tr><td>fine di "in mano"</td><td class="v">ferma 3 s</td><td>regione voce</td><td>sensi</td></tr>
+      <tr><td>dissolvenza mano → voce</td><td class="v">2 s</td><td>regione voce</td><td></td></tr>
+      <tr><td>correzione massima</td><td class="v">10 ms/s</td><td>regione 3</td><td></td></tr>
+      <tr><td>soglia di salto</td><td class="v">150 ms</td><td>regione 3</td><td></td></tr>
+      <tr><td>versione del protocollo</td><td class="v">2</td><td>filtro in ricezione</td><td>le altre versioni si ignorano</td></tr>
     </tbody>
   </table></div>
+  <p class="testo nota">Non esistono più: prontezza, quorum, invito caduto, silenzio totale, solitudine, finestra di recupero.</p>
 </section>
 
 <section id="eccezioni">
   <span class="occhiello">Quando qualcosa va storto</span>
   <h2>Eccezioni e recupero</h2>
-  <p class="testo">Per ogni caso: cosa succede nella stanza, cosa vede il singolo dispositivo, quali transizioni scattano e come finisce. I casi marcati in arancio hanno un rischio residuo.</p>
+  <p class="testo">Per ogni caso: cosa succede nella stanza, cosa vede il singolo dispositivo, quali transizioni scattano e come finisce. I casi marcati in arancio hanno un rischio residuo. Dove è scritto "verificato nel test", la misura è stata fatta con il TestSincronia versione 1: la logica di quei casi non è cambiata, ma le prove vanno ripetute con la versione 2.</p>
   <div class="casi">
     <div class="caso">
-      <h3>1 · L'origine si spegne o viene portata via</h3>
-      <dl><dt>Cosa vede</dt><dd>i partecipanti smettono di ricevere SYNC</dd>
+      <h3>1 · L'origine esce, si spegne o viene portata via</h3>
+      <dl><dt>Cosa vede</dt><dd>i partecipanti smettono di ricevere SYNC. Un'uscita personale dell'origine (U5) e uno spegnimento sono indistinguibili</dd>
       <dt>Transizioni</dt><dd>G3 a 3 s (tutti orfani, la musica continua); G5 a 6 s per l'id più basso; G4 per gli altri al primo SYNC del nuovo orologio</dd>
-      <dt>Esito</dt><dd>nessuna nota persa e nessun salto: stessa sessione, stesso <code>t0</code>. Verificato nel test: dopo il cambio di origine, scarto entro 1 ms</dd></dl>
+      <dt>Esito</dt><dd>nessuna nota persa e nessun salto: stessa sessione, stesso <code>t0</code>, stessa fine. Verificato nel test: dopo il cambio di origine, scarto entro 1 ms</dd></dl>
     </div>
     <div class="caso">
       <h3>2 · Un partecipante perde la radio per pochi secondi</h3>
@@ -389,20 +394,19 @@ stateDiagram-v2
     <div class="caso">
       <h3>3 · Un partecipante sente gli altri ma non l'origine</h3>
       <dl><dt>Cosa vede</dt><dd>SYNC con hop 1 o 2, inoltrati da un vicino</dd>
-      <dt>Transizioni</dt><dd>G2 normale: l'hop non cambia lo stato</dd>
-      <dt>Esito</dt><dd>resta agganciato. Nel test: SYNC via un altro dispositivo ogni 2 s, scarto entro 1 ms</dd></dl>
+      <dt>Transizioni</dt><dd>F2 per entrare, G2 per restare: l'hop non cambia lo stato</dd>
+      <dt>Esito</dt><dd>entra e resta agganciato. Nel test: SYNC via un altro dispositivo, scarto entro 1 ms</dd></dl>
     </div>
-    <div class="caso rischio">
+    <div class="caso">
       <h3>4 · Un partecipante resta isolato a lungo</h3>
       <dl><dt>Cosa vede</dt><dd>nessun pacchetto da nessuno</dd>
-      <dt>Transizioni</dt><dd>G3 a 3 s; a 6 s G5, perché non vede nessun id più basso, e diventa origine di una sessione in cui è solo; G9 a 16 s lo scioglie; U7 lo porta in RIPOSO</dd>
-      <dt>Recupero</dt><dd>se torna in portata entro 30 s: U9, rientro nella stessa sessione. Dopo: F2 come un invito qualsiasi</dd>
-      <dt>Rischio</dt><dd>per una decina di secondi suona da solo, fuori dal gruppo. Il TestSincronia oggi non ha G9 e continua da solo all'infinito</dd></dl>
+      <dt>Transizioni</dt><dd>G3 a 3 s; a 6 s G5, perché non vede nessun id più basso, e diventa origine della stessa sessione, in cui è solo; U1 alla durata</dd>
+      <dt>Recupero</dt><dd>se torna in portata prima della fine: G7 o G4, si riallinea alla stessa sessione. Non c'è scioglimento: continua da solo fino ai 60 s, a meno che la specie non preveda un'uscita personale per solitudine</dd></dl>
     </div>
     <div class="caso">
       <h3>5 · Due creature aprono una sessione nello stesso momento</h3>
       <dl><dt>Cosa vede</dt><dd>SYNC di due sessioni diverse</dd>
-      <dt>Transizioni</dt><dd>G8 per chi segue l'origine con l'id più alto; G7 o G8 per quell'origine stessa</dd>
+      <dt>Transizioni</dt><dd>G8 per chi segue l'origine con l'id più alto, e per quell'origine stessa</dd>
       <dt>Esito</dt><dd>in un SYNC la stanza converge sulla sessione dell'id più basso. Chi migra fa un salto di fase una volta sola. Verificato nel test</dd></dl>
     </div>
     <div class="caso">
@@ -411,21 +415,22 @@ stateDiagram-v2
       <dt>Transizioni</dt><dd>G7: l'id più alto cede</dd>
       <dt>Esito</dt><dd>stessa sessione e <code>t0</code> quasi identico: nessun salto udibile. Verificato nel test (origine isolata che torna)</dd></dl>
     </div>
-    <div class="caso rischio">
+    <div class="caso">
       <h3>7 · Il FINE non arriva a tutti</h3>
       <dl><dt>Cosa vede</dt><dd>alcuni partecipanti perdono tutte e tre le copie del FINE e i suoi inoltri</dd>
-      <dt>Transizioni</dt><dd>se la sessione aveva una durata: U1 li chiude comunque, alla scadenza. Se il FINE era manuale: G3, poi G5, e chi non l'ha sentito <b>continua una sessione che gli altri hanno chiuso</b></dd>
-      <dt>Recupero</dt><dd>proposta <span class="nuovo">nuovo</span>: chi ha ricevuto un FINE e sente ancora un SYNC di quella sessione risponde con un FINE, al massimo una volta ogni 2 s. La fine si propaga come un contagio finché la sessione fantasma non tace</dd></dl>
+      <dt>Transizioni</dt><dd>U1 li chiude comunque, alla scadenza, sul proprio orologio</dd>
+      <dt>Esito</dt><dd>nessuna sessione fantasma: il FINE esiste solo alla durata, quindi chi non lo sente esce lo stesso nello stesso istante. Il rischio della versione precedente (un FINE manuale perso) non esiste più</dd></dl>
     </div>
     <div class="caso">
       <h3>8 · Una creatura si riavvia a sessione in corso</h3>
-      <dl><dt>Cosa vede</dt><dd>all'accensione la memoria dice "ero in grazia nella sessione <i>s</i>"</dd>
-      <dt>Transizioni</dt><dd>A2, poi A3 se la sessione esiste ancora, altrimenti A4</dd>
-      <dt>Esito</dt><dd>rientra in circa 2 s senza aspettare prontezza e quorum. Verificato nel test: rientro 2 s dopo l'accensione</dd></dl>
+      <dl><dt>Cosa vede</dt><dd>all'accensione è libera; entro 2 s sente un SYNC</dd>
+      <dt>Transizioni</dt><dd>A1, poi F2</dd>
+      <dt>Esito</dt><dd>rientra in circa 2 s. Se prima del riavvio aveva lasciato la sessione, non se lo ricorda e rientra</dd></dl>
     </div>
     <div class="caso">
-      <h3>9 · La creatura dorme quando arriva l'invito</h3>
-      <dl><dt>Transizioni</dt><dd>F3 se la specie non la fa entrare: pulsa col battito senza partecipare; F8 se si sveglia mentre la sessione è ancora in corso</dd></dl>
+      <h3>9 · La creatura dorme, è malata o è morta quando arriva il SYNC</h3>
+      <dl><dt>Transizioni</dt><dd>F2, come tutte: lo stato di vita non è una guardia</dd>
+      <dt>Esito</dt><dd>entra, e all'uscita torna a dormire, malata o morta, con i timer dove erano</dd></dl>
     </div>
     <div class="caso">
       <h3>10 · Batteria critica durante la grazia</h3>
@@ -433,26 +438,44 @@ stateDiagram-v2
     </div>
     <div class="caso">
       <h3>11 · Un grande salto d'orologio</h3>
-      <dl><dt>Cosa vede</dt><dd>scarto oltre 150 ms (ingresso, migrazione, ritorno da un isolamento lungo)</dd>
+      <dl><dt>Cosa vede</dt><dd>scarto oltre 150 ms (ingresso, rientro, migrazione, ritorno da un isolamento lungo)</dd>
       <dt>Transizioni</dt><dd>regione 3 in SALTO</dd>
       <dt>Esito</dt><dd>si riallinea subito; un passo può saltare, nessun passo viene ripetuto</dd></dl>
     </div>
     <div class="caso">
-      <h3>12 · Invito a sessione quasi finita</h3>
-      <dl><dt>Transizioni</dt><dd>la guardia di F2 non passa se mancano meno di 10 s alla fine: la creatura non entra per uscire subito</dd></dl>
+      <h3>12 · SYNC di una sessione quasi finita</h3>
+      <dl><dt>Transizioni</dt><dd>la guardia di F2 non passa se mancano meno di 2 s alla fine: la creatura non entra per uscire subito. Con F1c, in quei 2 s non può nemmeno aprirne un'altra</dd></dl>
     </div>
     <div class="caso rischio">
       <h3>13 · Due dispositivi con lo stesso id</h3>
       <dl><dt>Cosa vede</dt><dd>annunci con il proprio id da un altro MAC</dd>
-      <dt>Esito</dt><dd>le elezioni e i duplicati diventano ambigui: un dispositivo può scartare i pacchetti dell'altro. Si segnala a schermo; si risolve solo con la tabella di flotta (<code>flotta.h</code>)</dd></dl>
+      <dt>Esito</dt><dd>le elezioni e i duplicati diventano ambigui: un dispositivo può scartare i pacchetti dell'altro. La riga di debug comune mostra "ID DOPPIO"; si risolve fissando l'id a mano (<code>UNISONO_ID</code>) o con la tabella di flotta</dd></dl>
     </div>
     <div class="caso">
       <h3>14 · Radio affollata</h3>
-      <dl><dt>Esito</dt><dd>nessuna transizione dipende da un singolo pacchetto: un SYNC perso costa al massimo qualche decimo di ms di deriva, una nota persa è una nota persa. Solo l'ingresso richiede almeno un SYNC ricevuto</dd></dl>
+      <dl><dt>Esito</dt><dd>nessuna transizione dipende da un singolo pacchetto: un SYNC perso costa al massimo qualche decimo di ms di deriva, una nota persa è una nota persa. L'ingresso richiede un solo SYNC ricevuto, e l'origine ne manda uno ogni 2 s per tutta la sessione</dd></dl>
     </div>
     <div class="caso">
-      <h3>15 · Uscita volontaria e ripensamento</h3>
-      <dl><dt>Transizioni</dt><dd>U4 segna la sessione come chiusa: gli inviti di quella sessione vengono ignorati. Il gesto di rientro (U10, o F1b dopo il riposo) cancella la chiusura e rientra subito. Verificato nel test</dd></dl>
+      <h3>15 · Uscita personale e ripensamento</h3>
+      <dl><dt>Transizioni</dt><dd>U4 o U5 segnano la sessione come lasciata: i suoi SYNC vengono ricordati ma non fanno rientrare (F10). Il gesto di rientro (U10) la fa rientrare subito, anche durante il riposo</dd>
+      <dt>Esito</dt><dd>rientra al passo corrente, con un salto di fase, e finisce con le altre</dd></dl>
+    </div>
+    <div class="caso">
+      <h3>16 · Una creatura arriva nella stanza a sessione iniziata</h3>
+      <dl><dt>Cosa vede</dt><dd>un SYNC con il tempo trascorso già avanti</dd>
+      <dt>Transizioni</dt><dd>F2</dd>
+      <dt>Esito</dt><dd>entra al passo corrente e finisce con le altre: la sua sessione è più corta di 60 s</dd></dl>
+    </div>
+    <div class="caso rischio">
+      <h3>17 · Escono tutte per solitudine</h3>
+      <dl><dt>Cosa vede</dt><dd>una creatura resta sola in sessione e la sua specie esce quando è sola</dd>
+      <dt>Transizioni</dt><dd>U4 o U5</dd>
+      <dt>Rischio</dt><dd>se era l'ultima, nessuno manda più SYNC e chi arriva dopo non trova la sessione, anche se alla durata mancava molto. Più specie con regole di uscita simili possono svuotare la stanza a catena. Vedi le <a href="#decisioni">decisioni aperte</a></dd></dl>
+    </div>
+    <div class="caso">
+      <h3>18 · Un dispositivo con il firmware vecchio</h3>
+      <dl><dt>Cosa vede</dt><dd>pacchetti con il magic giusto ma un'altra versione</dd>
+      <dt>Esito</dt><dd>vengono scartati in ricezione: quel dispositivo non entra e non disturba. La riga di debug comune lo segnala con "altri fw" e la versione vista</dd></dl>
     </div>
   </div>
 </section>
@@ -463,56 +486,71 @@ stateDiagram-v2
   <p class="testo">Regole che nessuna sequenza di eventi deve violare. Sono il criterio per scrivere i test: se un test trova un momento in cui una di queste è falsa, c'è un bug.</p>
   <ol class="regole">
     <li>Un dispositivo appartiene al massimo a una sessione alla volta.</li>
-    <li>I bisogni sono congelati se e solo se la creatura è in <span class="s g">GRAZIA</span> o in <span class="s">USCENDO</span>.</li>
-    <li>Il flag "in unisono" dell'annuncio è alzato se e solo se la creatura è in <span class="s g">GRAZIA</span> o in <span class="s">USCENDO</span>, e porta il numero di sessione giusto.</li>
+    <li>I bisogni sono congelati se e solo se la creatura è in <span class="s g">UNISONO</span>.</li>
+    <li>Il flag "in unisono" dell'annuncio è alzato se e solo se la creatura è in <span class="s g">GRAZIA</span>, e porta il numero di sessione giusto.</li>
     <li>Solo un'<span class="s">ORIGINE</span> crea SYNC nuovi, al massimo uno ogni 2 s; gli altri li inoltrano soltanto.</li>
     <li>In una sessione stabile, dopo al massimo un intervallo di SYNC resta una sola origine.</li>
     <li>Un passo già suonato non viene mai suonato una seconda volta, qualunque correzione subisca <code>t0</code>.</li>
     <li>All'uscita la creatura torna esattamente nello stato di vita in cui era entrata, con gli stessi valori.</li>
-    <li>Una sessione segnata come chiusa non viene mai riaperta da un invito: solo da un gesto della creatura.</li>
-    <li>Un FINE agisce solo sulla sessione che nomina.</li>
-    <li>Nessun messaggio ricevuto provoca più di una trasmissione (un inoltro), salvo il FINE contagioso proposto nel caso 7, che ha un suo limite.</li>
+    <li>Una sessione finita non viene mai riaperta. Una sessione lasciata si riapre solo con un gesto della persona.</li>
+    <li>Un FINE agisce solo sulla sessione che nomina, e solo alla durata.</li>
+    <li>Nessun pacchetto ricevuto provoca più di una trasmissione (un inoltro).</li>
+    <li>Nessun dispositivo può far uscire un altro dispositivo prima della durata.</li>
+    <li>L'ingresso non dipende dallo stato di vita né dai bisogni: dipende solo dal protocollo (riposo, durata residua, sessione finita o lasciata).</li>
+    <li>Tutti i dispositivi ancora in una sessione escono allo stesso passo.</li>
   </ol>
 </section>
 
 <section id="decisioni">
-  <span class="occhiello">Da decidere</span>
-  <h2>Decisioni aperte</h2>
+  <span class="occhiello">Decise e da decidere</span>
+  <h2>Decisioni</h2>
+  <h3>Chiuse con la versione 2</h3>
+  <ul class="punti">
+    <li><b>Malattia, sonno, morte e grazia.</b> Si entra da qualsiasi stato; <span class="s g">UNISONO</span> è primo nell'ordine di priorità.</li>
+    <li><b>Prontezza e quorum.</b> Tolti: erano condizioni d'ingresso. L'ingresso è uguale per tutte le specie.</li>
+    <li><b>Il riposo.</b> Vale dopo ogni uscita e blocca sia l'ingresso sia la proposta. L'unica eccezione è il gesto di rientro nella sessione lasciata.</li>
+    <li><b>Spavento in grazia.</b> Sospeso: una scossa forte è un gesto dello strumento.</li>
+    <li><b>FINE contagioso.</b> Non serve: il FINE esiste solo alla durata e ognuno esce comunque da solo.</li>
+    <li><b>Chiusura da parte dell'origine e scioglimenti.</b> Tolti: nessuno chiude la sessione agli altri.</li>
+    <li><b>Parametri.</b> Orfano 3 s, durata residua minima 2 s, soglia di salto 150 ms, riposo 10 s, durata 60 s sono nell'Appendice A.</li>
+  </ul>
+  <h3>Ancora aperte</h3>
   <ol class="regole">
-    <li><b>Malattia e grazia.</b> La priorità del par. 4.3 (MALATO sopra UNISONO) contraddice la regola "si entra da qualsiasi stato tranne MORTO". Proposta: una creatura malata può entrare. I bisogni sono congelati, quindi la grazia non la fa peggiorare, ed è coerente con l'idea dell'unisono come luogo in cui le differenze di stato si sospendono.</li>
-    <li><b>Uscita individuale dell'origine.</b> Oggi l'origine che esce da sola lascia 6 s di orfani prima dell'elezione: la musica continua, ma l'orologio non viene corretto. In alternativa si aggiunge al FINE un motivo 4, "passo l'orologio", che fa eleggere subito l'id più basso.</li>
-    <li><b>Il riposo blocca anche gli inviti?</b> Proposta: il riposo vieta di aprire e di accettare sessioni nuove, ma permette di rientrare in quella lasciata per caso (U9) o per scelta revocata (U10).</li>
-    <li><b>Spavento in grazia.</b> Le scosse sono gesti dello strumento. Proposta: in grazia lo spavento è sospeso e la scossa forte è solo un gesto musicale, anche perché SPAVENTATO ha una priorità più bassa di UNISONO.</li>
-    <li><b>FINE contagioso</b> (caso 7): da aggiungere alla piattaforma?</li>
-    <li><b>Nuovi parametri</b> proposti in questa pagina: orfano 3 s, silenzio totale 15 s, durata residua minima 10 s, finestra di recupero 6 s, dissolvenza d'uscita, soglia di salto 150 ms. Da aggiungere all'Appendice A se approvati.</li>
-    <li><b>Uscita tutta insieme o una alla volta.</b> Il par. 8.3 lascia la scelta alla specie: in questa macchina si traduce nella durata di <span class="s">USCENDO</span>. "Tutta insieme" significa uscire a fine battuta; "una alla volta" significa una durata casuale per creatura.</li>
+    <li><b>Uscite per solitudine</b> (caso 17). Fissare un tempo minimo comune prima che una creatura possa uscire perché è sola, così chi arriva dopo trova ancora la sessione? Oppure vietare l'uscita per solitudine a chi tiene l'orologio?</li>
+    <li><b>Uscita personale dell'origine.</b> Oggi lascia 6 s di orfani prima dell'elezione: la musica continua, ma l'orologio non viene corretto e in quei secondi nessuno chiama. In alternativa un pacchetto "passo l'orologio" farebbe eleggere subito l'id più basso.</li>
+    <li><b>Durata.</b> 60 s è il valore delle prime prove: da rivedere dopo averlo ascoltato con la flotta intera.</li>
+    <li><b>Gesto di uscita e gesto di rientro.</b> Lasciarli alle specie o fissarne uno comune, perché il pubblico sappia come si fa.</li>
+    <li><b>Uscita tutta insieme o una alla volta.</b> Il par. 8.3 lascia la scelta alla specie: in questa macchina si traduce nella durata di <span class="s">USCENDO</span>.</li>
+    <li><b>Memoria dopo il riavvio.</b> Una creatura che aveva lasciato la sessione e si riavvia rientra (caso 8). Accettabile, o la sessione lasciata va salvata in memoria?</li>
   </ol>
 </section>
 
 <section id="test">
   <span class="occhiello">Confronto col codice</span>
-  <h2>Stato nel TestSincronia</h2>
-  <p class="testo">Lo sketch <code>code/arduino/TestSincronia</code> realizza la regione 1 e parte dell'uscita. Questo è ciò che c'è e ciò che manca rispetto alla macchina descritta qui.</p>
+  <h2>Stato nel codice</h2>
+  <p class="testo">La macchina è realizzata in due posti con le stesse regole: <code>code/arduino/unisono_comune/unisono_comune.h</code>, che ogni specie include senza modificarlo, e lo sketch <code>code/arduino/TestSincronia</code> (versione 2), che le riscrive per esteso e serve al docente per aprire sessioni e osservare. Entrambi compilano; le misure su dispositivo fatte finora sono della versione 1 e vanno ripetute con <code>banco.py</code>.</p>
   <div class="stato-test">
-    <div class="si"><h3>Realizzato e verificato</h3><ul>
+    <div class="si"><h3>Realizzato</h3><ul>
+      <li>ingresso immediato al primo SYNC, anche a sessione iniziata (F2)</li>
+      <li>proposta, con ingresso nella sessione udibile (F1, F1b, F1c)</li>
       <li>ORIGINE e PARTECIPANTE, con SYNC ogni 2 s (G1, G2)</li>
       <li>elezione dopo 6 s per l'id più basso (G5)</li>
       <li>doppia elezione e migrazione verso l'id più basso (G7, G8)</li>
-      <li>inoltro fino a hop 2</li>
+      <li>inoltro fino a hop 2, al massimo uno ogni 1,5 s</li>
       <li>correzione lisciata e salto oltre 150 ms (regione 3)</li>
-      <li>uscita per silenzio dopo 15 s, recuperabile (G6)</li>
-      <li>FINE inviato tre volte e inoltrato (U2, U3)</li>
-      <li>uscita individuale e rientro col tocco (U4, F1b)</li>
-      <li>rientro dopo riavvio, ma solo come invito qualsiasi</li>
+      <li>fine alla durata, con FINE di conferma inviato tre volte e inoltrato (U1, U2)</li>
+      <li>FINE anticipato ignorato (U2b)</li>
+      <li>uscita personale e rientro col gesto (U4, U5, U10, F10)</li>
+      <li>riposo di 10 s dopo ogni uscita (U8)</li>
+      <li>riga di debug comune, con "ID DOPPIO" e "altri fw"</li>
     </ul></div>
-    <div class="no"><h3>Non ancora presente</h3><ul>
-      <li>il livello creatura: stati di vita, congelamento, ritorno allo stato salvato</li>
-      <li>INVITATO con prontezza e quorum (oggi si entra subito)</li>
-      <li>SPETTATORE, USCENDO, RIPOSO, RECUPERO</li>
-      <li>ORFANO come stato esplicito (oggi è implicito)</li>
-      <li>durata della sessione (U1) e scioglimento per solitudine (G9)</li>
+    <div class="no"><h3>Lasciato alla specie</h3><ul>
+      <li>il livello creatura: salvare lo stato di vita, congelare i bisogni, tornare allo stato salvato</li>
+      <li>quando proporre (innesco) e quando uscire (uscita personale)</li>
+      <li>il gesto di rientro</li>
+      <li>USCENDO: la dissolvenza d'uscita</li>
       <li>la regione della voce (autonoma, in mano, ritorno)</li>
-      <li>FINE contagioso</li>
+      <li>ORFANO come stato esplicito (nel codice è implicito)</li>
     </ul></div>
   </div>
 </section>
